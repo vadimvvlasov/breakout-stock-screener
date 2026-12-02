@@ -52,3 +52,9 @@ belong to this project, so change one only when the user asks for a different
 standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
+
+## Architecture
+
+- All data access goes through the `ScreenerService` interface in `src/services/screener-service.ts`; UI imports only `@/services` (query options + `screenerService`). Why: one place to swap the mock for a real backend.
+- `src/services/mock/` holds the deterministic mock (seeded PRNG, fictional tickers). Why: app runs with no backend and SSR/client render identical data.
+- Screener rules (filters, rating, states) are pure functions in `src/lib/screener/`, with thresholds in `RULES` in `analyze.ts`, covered by tests in `src/test/`. Why: rules from the spec must be testable without UI or data source.
