@@ -1,6 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import type { ReactElement } from "react";
 import { z } from "zod";
 import { STATE_HINTS, STATE_LABELS, fmt } from "@/components/screener/labels";
@@ -21,12 +20,12 @@ const FILTER_LABELS: Record<Filter, string> = {
   all: "Все",
 };
 
-const searchSchema = z.object({ state: fallback(z.string(), "active").default("active") });
+const searchSchema = z.object({ state: z.string().optional() });
 
-const toFilter = (v: string): Filter => FILTERS.find((f) => f === v) ?? "active";
+const toFilter = (v: string | undefined): Filter => FILTERS.find((f) => f === v) ?? "active";
 
 export const Route = createFileRoute("/")({
-  validateSearch: zodValidator(searchSchema),
+  validateSearch: searchSchema,
   head: () => ({
     meta: [
       { title: "Скринер акций перед пробоем вверх" },

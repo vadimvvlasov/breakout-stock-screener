@@ -13,6 +13,9 @@ import type {
   BaseInfo,
   CandidateState,
   CorrectionCheck,
+  EvidenceGroup,
+  EvidenceItem,
+  EvidenceStatus,
   RelativeStrengthLine,
   ScoreBreakdown,
   StockAnalysis,
@@ -215,7 +218,8 @@ export function scoreCandidate(input: ScoreInput): ScoreBreakdown {
     if (!line.passes) {
       return 0;
     }
-    return line.distanceFromHighPct <= RULES.rsBonusDistance * 100 ? 1 : 0.6;
+    const part: number = line.distanceFromHighPct <= RULES.rsBonusDistance * 100 ? 1 : 0.6;
+    return part;
   });
   const relativeStrength =
     rsParts.length === 0 ? 0 : (rsParts.reduce((s, v) => s + v, 0) / rsParts.length) * 30;
@@ -292,18 +296,36 @@ const EMPTY_SCORE: ScoreBreakdown = {
 
 // Runs mandatory filters and the rating. The base is built from completed weeks
 
-// before the latest one; the latest week is checked for breakout confirmation.
+const pct = (v: number, d = 1): string => `${v.toFixed(d)}%`;
+
+// Runs mandatory filters, the rating and the evidence list. The base is built
+// from completed weeks before the latest one; the latest week is checked for
+// breakout confirmation.
 export function analyzeStock(
   market: StockMarketData,
   benchmarks: Record<string, Array<number>>,
 ): StockAnalysis {
   const { info, weekly, lastDailyClose } = market;
   const failed: Array<string> = [];
+  const evidence: Array<EvidenceItem> = [];
+  const add = (
+    group: EvidenceGroup,
+    label: string,
+    status: EvidenceStatus,
+    detail: string,
+  ): void => {
+    evidence.push({ group, label, status, detail });
+    if (status === "fail") {
+      failed.push(label);
+    }
+  };
   const result: StockAnalysis = {
     ticker: info.ticker,
     state: "rejected",
     failedFilters: failed,
+    evidence,
     base: null,
+    swings: [],
     position: null,
     distanceToResistancePct: null,
     atrCompressionPct: null,
@@ -314,22 +336,20 @@ export function analyzeStock(
     score: EMPTY_SCORE,
   };
 
-  if (info.isEtf) {
-    failed.push("ETF не входит во вселенную");
+  add("universe", "Common stock (not an ETF)", info.isEtf ? "fail" : "pass", info.isEtf ? "ETFs are excluded from the universe." : "Single stock.");
+  add("universe", "Listed on NYSE or NASDAQ", info.exchange === "AMEX" ? "fail" : "pass", `Exchange: ${info.exchange}.`);
+  add("universe", "Price above $5", lastDailyClose > RULES.minPrice ? "pass" : "fail", `Last daily close $${lastDailyClose.toFixed(2)}.`);
+  add(
+    "universe",
+    "20-day avg Dollar Volume ≥ $10M",
+    market.avgDollarVolume20d >= RULES.minDollarVolume ? "pass" : "fail",
+    `$${(market.avgDollarVolume20d / 1e6).toFixed(1)}M per day.`,
+  );
+  if (weekly.length < 40) {
+    add("data", "Sufficient weekly history", "fail", `${weekly.length} weeks available, 40 required.`);
   }
-  if (info.exchange === "AMEX") {
-    failed.push("Только NYSE и NASDAQ");
-  }
-  if (lastDailyClose <= RULES.minPrice) {
-    failed.push("Цена не выше $5");
-  }
-  if (market.avgDollarVolume20d < RULES.minDollarVolume) {
-    failed.push("Dollar Volume < $10 млн");
-  }
-  if (failed.length > 0 || weekly.length < 40) {
-    if (weekly.length < 40) {
-      failed.push("Недостаточно истории");
-    }
+  if (failed.length > 0) {
+    add("base", "Consolidation base found", "unknown", "Not evaluated: stock failed universe filters.");
     return result;
   }
 
@@ -340,54 +360,95 @@ export function analyzeStock(
   result.weeklyAtr = weeklyAtr;
   const base = detectBase(prior, atr);
   if (base === null || lastWeek === undefined || weeklyAtr === null) {
-    failed.push("Нет базы 13–52 недель (глубина ≤25%, ≥2 касания, повышающиеся минимумы)");
+    add(
+      "base",
+      "Consolidation base found",
+      "fail",
+      "No 13–52 week window with depth ≤ 25%, ≥ 2 resistance touches and ≥ 3 rising Swing Lows.",
+    );
     return result;
   }
   result.base = base;
+  const swings = findSwings(prior);
+  result.swings = [
+    ...swings.highs.filter((h) => h.index >= base.startIndex).map((h) => ({ kind: "high" as const, index: h.index, confirmedIndex: h.index + 2, price: h.price })),
+    ...swings.lows.filter((h) => h.index >= base.startIndex).map((h) => ({ kind: "low" as const, index: h.index, confirmedIndex: h.index + 2, price: h.price })),
+  ].toSorted((a, b) => a.index - b.index);
 
-  if (!hasPriorUptrend(prior, base.startIndex)) {
-    failed.push("Нет предшествующего восходящего импульса");
-  }
+  const uptrend = hasPriorUptrend(prior, base.startIndex);
+  add("trend", "Prior uptrend before base", uptrend ? "pass" : "fail", uptrend ? "Above a rising 30-week MA with rising swings." : "No rising 30-week MA / swing structure before the base.");
+  add("base", "Base duration 13–52 weeks", "pass", `${base.weeks} weeks.`);
+  add("base", "Depth ≤ 25%", "pass", `Depth ${pct(base.depthPct)}.`);
+  add("base", "≥ 2 resistance touches", "pass", `${base.touches} touches within 1 weekly ATR.`);
+  add("base", "3+ resistance touches", base.touches >= 3 ? "bonus" : "not_applicable", base.touches >= 3 ? "Adds to base quality." : "Only 2 touches; no bonus.");
+  add("base", "Rising Swing Lows (≥ 60%)", "pass", `${base.swingLows} lows, ${Math.round(base.higherLowsRatio * 100)}% rising.`);
 
   const position = rangePosition(lastDailyClose, base.lowestLow, base.highestHigh);
   result.position = position;
   result.distanceToResistancePct = Math.max(0, (base.resistance / lastDailyClose - 1) * 100);
-  if (position < RULES.minPosition) {
-    failed.push("Цена не в верхней четверти базы");
-  }
+  add("position", "Price in upper quarter of base", position >= RULES.minPosition ? "pass" : "fail", `Position ${pct(position * 100, 0)} of range.`);
+  add(
+    "position",
+    "Close to resistance (≤ 5%)",
+    result.distanceToResistancePct <= 5 ? "bonus" : "not_applicable",
+    `${pct(result.distanceToResistancePct)} below resistance.`,
+  );
 
   const closes = prior.map((b) => b.close);
   const names = ["SPY", info.sectorEtf, ...(info.industryEtf === null ? [] : [info.industryEtf])];
   for (const name of names) {
     const series = benchmarks[name];
-    if (series !== undefined) {
-      result.relativeStrength.push(
-        relativeStrengthLine(closes, series.slice(0, closes.length), name, base.startIndex),
-      );
+    if (series === undefined) {
+      add("rs", `Relative strength vs ${name}`, "unknown", "Benchmark data unavailable.");
+      continue;
     }
+    const line = relativeStrengthLine(closes, series.slice(0, closes.length), name, base.startIndex);
+    result.relativeStrength.push(line);
+    add(
+      "rs",
+      `RS line vs ${name} within 10% of 52-week high, slope ≥ 0`,
+      line.passes ? "pass" : "fail",
+      `${pct(line.distanceFromHighPct)} from high, slope ${line.slope >= 0 ? "rising" : "falling"}.`,
+    );
   }
-  for (const line of result.relativeStrength) {
-    if (!line.passes) {
-      failed.push(`Слабая относительная сила к ${line.benchmark}`);
-    }
+  if (info.industryEtf === null) {
+    add("rs", "Relative strength vs industry ETF", "not_applicable", "No industry ETF mapped; not penalized.");
   }
 
   const spy = benchmarks["SPY"];
   if (spy !== undefined) {
     result.correction = correctionCheck(closes, spy.slice(0, closes.length), base.startIndex);
-    if (result.correction !== null && !result.correction.passes) {
-      failed.push("Упала сильнее рынка во время коррекции");
-    }
+  }
+  if (result.correction === null) {
+    add("corrections", "Resilience during SPY correction", "not_applicable", "No SPY correction of 7.5%+ during the base.");
+  } else {
+    add(
+      "corrections",
+      "Resilience during SPY correction",
+      result.correction.passes ? "pass" : "fail",
+      `SPY −${pct(result.correction.benchmarkDropPct)}, stock −${pct(result.correction.stockDropPct)} (limit 80% of SPY drop).`,
+    );
   }
 
   result.atrCompressionPct = atrCompression(prior, atr, base);
+  const comp = result.atrCompressionPct;
+  add(
+    "volatility",
+    "ATR% compression ≥ 20%",
+    comp === null ? "unknown" : comp >= 20 ? "bonus" : "not_applicable",
+    comp === null ? "Base too short to compare thirds." : `Last third vs first third: ${comp >= 0 ? "−" : "+"}${pct(Math.abs(comp))}.`,
+  );
+  const volume = volumeScore(prior, base);
+  add("volume", "Up-week volume above down-week volume", volume >= 8 ? "bonus" : "not_applicable", "Optional rating feature.");
+  add("volume", "Declining volume on pullbacks", volume === 7 || volume === 15 ? "bonus" : "not_applicable", "Optional rating feature.");
+
   result.score = scoreCandidate({
     base,
     position,
     distanceToResistancePct: result.distanceToResistancePct,
     relativeStrength: result.relativeStrength,
     atrCompressionPct: result.atrCompressionPct,
-    volume: volumeScore(prior, base),
+    volume,
     correction: result.correction,
   });
 

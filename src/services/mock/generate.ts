@@ -95,7 +95,12 @@ export function generateBenchmark(seed: number, start: number, drift: number): A
   return toBars(closes, vols, rand, closes.map(() => null));
 }
 
-export function generateStock(stock: MockStock): { weekly: Array<Bar>; lastDailyClose: number } {
+export interface GeneratedStock {
+  weekly: Array<Bar>;
+  lastDailyClose: number;
+}
+
+export function generateStock(stock: MockStock): GeneratedStock {
   const rand = mulberry32(stock.seed);
   const R = stock.price;
   const L = stock.baseWeeks;

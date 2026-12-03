@@ -70,10 +70,31 @@ export interface ScoreBreakdown {
   total: number;
 }
 
+export type EvidenceStatus = "pass" | "fail" | "bonus" | "unknown" | "not_applicable";
+export type EvidenceGroup = "universe" | "trend" | "base" | "rs" | "position" | "volume" | "volatility" | "corrections" | "data";
+
+export interface EvidenceItem {
+  group: EvidenceGroup;
+  label: string;
+  status: EvidenceStatus;
+  detail: string;
+}
+
+// A weekly swing point: `index` is the pivot week, `confirmedIndex` the week
+// it became known to the algorithm (two weeks later).
+export interface SwingOverlay {
+  kind: "high" | "low";
+  index: number;
+  confirmedIndex: number;
+  price: number;
+}
+
 export interface StockAnalysis {
   ticker: string;
   state: CandidateState;
   failedFilters: Array<string>;
+  evidence: Array<EvidenceItem>;
+  swings: Array<SwingOverlay>;
   base: BaseInfo | null;
   position: number | null;
   distanceToResistancePct: number | null;
@@ -88,10 +109,24 @@ export interface StockAnalysis {
 export interface CandidateSummary {
   info: StockInfo;
   lastDailyClose: number;
+  lastDailyDate: string;
+  avgDollarVolume20d: number;
   analysis: StockAnalysis;
+}
+
+export interface Provenance {
+  provider: string;
+  snapshotId: string;
+  asOf: string;
+  adjustmentMode: string;
+  synthetic: boolean;
+  pitStatus: string;
 }
 
 export interface CandidateDetail extends CandidateSummary {
   weekly: Array<Bar>;
-  benchmarkCloses: Record<string, Array<number>>;
+  daily: Array<Bar>;
+  provenance: Provenance;
+  // log(Stock / ETF) per completed week, aligned with `weekly`.
+  rsSeries: Record<string, Array<number>>;
 }
