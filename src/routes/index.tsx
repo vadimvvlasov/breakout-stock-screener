@@ -1,190 +1,118 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
-import { z } from "zod";
-import { STATE_HINTS, STATE_LABELS, fmt } from "@/components/screener/labels";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { STATE_LABELS } from "@/components/screener/labels";
 import { StateBadge } from "@/components/screener/StateBadge";
-import type { CandidateState } from "@/lib/screener/types";
+import { LoadError, MissingPage } from "@/components/screener/RouteStates";
+import { formatCompactDollars, formatExactDollars, formatInt, formatNumber, formatPct, formatPrice } from "@/lib/format";
+import { pageHead } from "@/lib/metadata";
+import { PRESETS, STATES, toCandidateQuery, viewSchema } from "@/lib/screener-view";
+import type { CandidateSummary } from "@/lib/screener/types";
 import { cn } from "@/lib/utils";
-import { candidatesQuery, scanInfoQuery } from "@/services";
-
-const FILTERS = ["active", "pre-breakout", "breakout-watch", "confirmed-breakout", "rejected", "all"] as const;
-type Filter = (typeof FILTERS)[number];
-
-const FILTER_LABELS: Record<Filter, string> = {
-  active: "Кандидаты",
-  "pre-breakout": STATE_LABELS["pre-breakout"],
-  "breakout-watch": STATE_LABELS["breakout-watch"],
-  "confirmed-breakout": STATE_LABELS["confirmed-breakout"],
-  rejected: STATE_LABELS.rejected,
-  all: "Все",
-};
-
-const searchSchema = z.object({ state: z.string().optional() });
-
-const toFilter = (v: string | undefined): Filter => FILTERS.find((f) => f === v) ?? "active";
+import { candidatesQuery, dataStatusQuery } from "@/services";
+import type { SortKey } from "@/services";
 
 export const Route = createFileRoute("/")({
-  validateSearch: searchSchema,
-  head: () => ({
-    meta: [
-      { title: "Скринер акций перед пробоем вверх" },
-      { name: "description", content: "Акции США, формирующие базу продолжения тренда до подтверждённого пробоя." },
-      { property: "og:title", content: "Скринер акций перед пробоем вверх" },
-      { property: "og:description", content: "Акции США, формирующие базу продолжения тренда до подтверждённого пробоя." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  loader: async ({ context }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData(scanInfoQuery),
-      context.queryClient.ensureQueryData(candidatesQuery),
-    ]);
+  validateSearch: viewSchema,
+  loaderDeps: ({ search }) => toCandidateQuery(search),
+  loader: async ({ context, deps }) => {
+    await Promise.all([context.queryClient.ensureQueryData(dataStatusQuery), context.queryClient.ensureQueryData(candidatesQuery(deps))]);
   },
+  head: () => pageHead("Screener", "US stock candidates, base structure, relative strength and transparent quality ratings."),
   component: Index,
+  errorComponent: LoadError,
+  notFoundComponent: MissingPage,
 });
 
-const matches = (filter: Filter, state: CandidateState): boolean => {
-  if (filter === "all") {
-    return true;
-  }
-  if (filter === "active") {
-    return state !== "rejected";
-  }
-  return filter === state;
-};
+interface Column {
+  label: string;
+  key: string;
+  sort?: SortKey;
+  value: (c: CandidateSummary) => string;
+}
+const OVERVIEW: Array<Column> = [
+  { key: "exchange", label: "Exchange", value: (c) => c.info.exchange },
+  { key: "price", label: "Price", sort: "price", value: (c) => formatPrice(c.lastDailyClose) },
+  { key: "dollarVolume", label: "Avg $ volume", sort: "dollarVolume", value: (c) => formatCompactDollars(c.avgDollarVolume20d) },
+  { key: "score", label: "Quality", sort: "score", value: (c) => c.analysis.state === "rejected" ? "—" : formatNumber(c.analysis.score.total) },
+  { key: "baseWeeks", label: "Base · wk", sort: "baseWeeks", value: (c) => formatInt(c.analysis.base?.weeks ?? null) },
+  { key: "position", label: "Position", sort: "position", value: (c) => formatPct(c.analysis.position === null ? null : c.analysis.position * 100, 0) },
+  { key: "distance", label: "To resistance", sort: "distance", value: (c) => formatPct(c.analysis.distanceToResistancePct) },
+];
+const BASE: Array<Column> = [
+  { key: "resistance", label: "Resistance", value: (c) => formatPrice(c.analysis.base?.resistance ?? null) },
+  { key: "low", label: "Base low", value: (c) => formatPrice(c.analysis.base?.lowestLow ?? null) },
+  { key: "high", label: "Base high", value: (c) => formatPrice(c.analysis.base?.highestHigh ?? null) },
+  { key: "depth", label: "Depth", sort: "depth", value: (c) => formatPct(c.analysis.base?.depthPct ?? null) },
+  { key: "touches", label: "Touches", sort: "touches", value: (c) => formatInt(c.analysis.base?.touches ?? null) },
+  { key: "lows", label: "Swing lows", value: (c) => formatInt(c.analysis.base?.swingLows ?? null) },
+  { key: "rising", label: "Rising lows", value: (c) => formatPct(c.analysis.base === null ? null : c.analysis.base.higherLowsRatio * 100, 0) },
+];
+const RS: Array<Column> = [
+  { key: "spy", label: "SPY · from high", value: (c) => formatPct(c.analysis.relativeStrength.find((r) => r.benchmark === "SPY")?.distanceFromHighPct ?? null) },
+  { key: "sector", label: "Sector ETF", value: (c) => c.info.sectorEtf },
+  { key: "sectorDistance", label: "Sector · from high", value: (c) => formatPct(c.analysis.relativeStrength.find((r) => r.benchmark === c.info.sectorEtf)?.distanceFromHighPct ?? null) },
+  { key: "industry", label: "Industry ETF", value: (c) => c.info.industryEtf ?? "N/A" },
+  { key: "industryDistance", label: "Industry · from high", value: (c) => formatPct(c.analysis.relativeStrength.find((r) => r.benchmark === c.info.industryEtf)?.distanceFromHighPct ?? null) },
+];
+const VOLUME: Array<Column> = [
+  { key: "dollarVolume", label: "Avg $ volume", sort: "dollarVolume", value: (c) => formatCompactDollars(c.avgDollarVolume20d) },
+  { key: "atr", label: "Weekly ATR(14)", value: (c) => formatNumber(c.analysis.weeklyAtr, 2) },
+  { key: "compression", label: "ATR% compression", value: (c) => formatPct(c.analysis.atrCompressionPct) },
+  { key: "volumeScore", label: "Volume points / 15", value: (c) => c.analysis.base === null ? "—" : formatNumber(c.analysis.score.volume) },
+];
+const COLUMNS: Record<string, Array<Column>> = { overview: OVERVIEW, base: BASE, rs: RS, volume: VOLUME };
 
 function Index(): ReactElement {
-  const filter = toFilter(Route.useSearch().state);
-  const { data: info } = useSuspenseQuery(scanInfoQuery);
-  const { data: list } = useSuspenseQuery(candidatesQuery);
-  const rows = list.filter((c) => matches(filter, c.analysis.state));
-  const active = info.universeSize - info.counts.rejected;
-
+  const view = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const query = toCandidateQuery(view);
+  const client = useQueryClient();
+  const { data: status } = useSuspenseQuery(dataStatusQuery);
+  const { data: page } = useSuspenseQuery(candidatesQuery(query));
+  const [term, setTerm] = useState(view.q ?? "");
+  useEffect(() => { setTerm(view.q ?? ""); }, [view.q]);
+  useEffect(() => {
+    if (term === (view.q ?? "")) { return; }
+    const timer = window.setTimeout(() => { void navigate({ search: (prev) => ({ ...prev, q: term, page: 1 }), replace: true }); }, 300);
+    return () => { window.clearTimeout(timer); };
+  }, [term, view.q, navigate]);
+  const columns = COLUMNS[view.preset ?? "overview"] ?? OVERVIEW;
+  const [hidden, setHidden] = useState<Array<string>>([]);
+  const shown = columns.filter((c) => !hidden.includes(c.key));
+  const cell = view.density === "comfortable" ? "px-3 py-4" : "px-3 py-2";
+  const active = status.universeSize - status.counts.rejected;
+  const sortColumn = (key: SortKey): void => { void navigate({ search: (prev) => ({ ...prev, sort: key, dir: query.sort === key && query.dir === "desc" ? "asc" : "desc", page: 1 }) }); };
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
-      <header className="flex flex-col gap-4 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <p className="font-mono text-xs uppercase tracking-widest text-primary">
-            NYSE · NASDAQ · Weekly
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Скринер акций перед пробоем вверх
-          </h1>
-          <p className="mt-2 max-w-2xl text-muted-foreground">
-            Лидеры с предшествующим импульсом, плоским сопротивлением, повышающимися минимумами и
-            сохранённой относительной силой к SPY, сектору и отрасли.
-          </p>
-        </div>
-        <dl className="shrink-0 font-mono text-sm">
-          <div className="flex gap-2">
-            <dt className="text-muted-foreground">Скан:</dt>
-            <dd>{info.scanDate}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="text-muted-foreground">Источник:</dt>
-            <dd>{info.dataSource}</dd>
-          </div>
-        </dl>
+    <main className="mx-auto max-w-7xl px-4 py-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+        <div><p className="text-xs font-medium text-muted-foreground">US EQUITIES · NYSE / NASDAQ</p><h1 className="mt-1 text-2xl font-semibold">Pre-breakout stock screener</h1><p className="mt-1 text-sm text-muted-foreground">Quality ranking of continuation bases — not a probability or trade recommendation.</p></div>
+        <Button variant="outline" size="sm" onClick={() => { void client.invalidateQueries({ queryKey: ["candidates"] }); void client.invalidateQueries(dataStatusQuery); }}>↻ Refresh</Button>
       </header>
-
-      <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Проверено акций" value={info.universeSize} />
-        <Stat label="Pre-breakout" value={info.counts["pre-breakout"]} tone="text-primary" />
-        <Stat label="Breakout watch" value={info.counts["breakout-watch"]} tone="text-info" />
-        <Stat label="Confirmed" value={info.counts["confirmed-breakout"]} tone="text-success" />
-      </section>
-
-      <nav className="mt-8 flex flex-wrap gap-2" aria-label="Фильтр по состоянию">
-        {FILTERS.map((f) => (
-          <Link
-            key={f}
-            to="/"
-            search={{ state: f }}
-            className={cn(
-              "rounded-sm border px-3 py-1.5 text-sm transition-colors",
-              f === filter
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {FILTER_LABELS[f]}
-            {f === "active" ? ` · ${active}` : ""}
-          </Link>
-        ))}
-      </nav>
-      {filter !== "active" && filter !== "all" && (
-        <p className="mt-3 text-sm text-muted-foreground">{STATE_HINTS[filter]}</p>
-      )}
-
-      <div className="mt-6 overflow-x-auto rounded-md border border-border bg-card">
-        <table className="w-full min-w-[820px] text-sm">
-          <thead className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground">
-            <tr>
-              <th className="px-4 py-3 font-medium">Тикер</th>
-              <th className="px-4 py-3 font-medium">Состояние</th>
-              <th className="px-4 py-3 text-right font-medium">Рейтинг</th>
-              <th className="px-4 py-3 text-right font-medium">Цена</th>
-              <th className="px-4 py-3 text-right font-medium">До сопр.</th>
-              <th className="px-4 py-3 text-right font-medium">База, нед.</th>
-              <th className="px-4 py-3 text-right font-medium">Глубина</th>
-              <th className="px-4 py-3 text-right font-medium">Касаний</th>
-              <th className="px-4 py-3 font-medium">Сектор</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((c) => {
-              const a = c.analysis;
-              return (
-                <tr key={c.info.ticker} className="border-b border-border/60 last:border-0 hover:bg-accent/40">
-                  <td className="px-4 py-3">
-                    <Link
-                      to="/stock/$ticker"
-                      params={{ ticker: c.info.ticker }}
-                      className="font-mono font-semibold text-foreground hover:text-primary"
-                    >
-                      {c.info.ticker}
-                    </Link>
-                    <div className="max-w-[14rem] truncate text-xs text-muted-foreground">{c.info.name}</div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <StateBadge state={a.state} />
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono font-semibold">
-                    {a.state === "rejected" ? "—" : a.score.total.toFixed(1)}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono">${c.lastDailyClose.toFixed(2)}</td>
-                  <td className="px-4 py-3 text-right font-mono">{fmt(a.distanceToResistancePct, 1, "%")}</td>
-                  <td className="px-4 py-3 text-right font-mono">{a.base?.weeks ?? "—"}</td>
-                  <td className="px-4 py-3 text-right font-mono">{fmt(a.base?.depthPct ?? null, 1, "%")}</td>
-                  <td className="px-4 py-3 text-right font-mono">{a.base?.touches ?? "—"}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{c.info.sector}</td>
-                </tr>
-              );
-            })}
-            {rows.length === 0 && (
-              <tr>
-                <td colSpan={9} className="px-4 py-10 text-center text-muted-foreground">
-                  Нет акций в этом состоянии.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+      <dl className="mt-5 grid grid-cols-2 gap-4 border-b border-border pb-5 sm:grid-cols-4">
+        {[{ label: "Universe", value: status.universeSize }, { label: "Pre-breakout", value: status.counts["pre-breakout"] }, { label: "Breakout watch", value: status.counts["breakout-watch"] }, { label: "Confirmed breakout", value: status.counts["confirmed-breakout"] }].map((s) => <div key={s.label}><dt className="text-xs text-muted-foreground">{s.label}</dt><dd className="mt-1 text-xl font-semibold">{s.value}</dd></div>)}
+      </dl>
+      <div className="mt-4 flex flex-wrap gap-1" aria-label="Candidate status filters">
+        {["active", ...STATES, "all"].map((s) => <Button key={s} size="sm" variant={(view.state ?? "active") === s ? "secondary" : "ghost"} aria-pressed={(view.state ?? "active") === s} onClick={() => { void navigate({ search: (prev) => ({ ...prev, state: s, page: 1 }) }); }}>{s === "active" ? `Candidates (${active})` : s === "all" ? "All" : STATE_LABELS[STATES.find((v) => v === s) ?? "rejected"]}</Button>)}
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">
-        Демо-данные: вымышленные компании и сгенерированные котировки. Не является инвестиционной рекомендацией.
-      </p>
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <label className="min-w-48 flex-1 text-xs font-medium">Ticker or company<Input className="mt-1 h-9" aria-label="Ticker or company" placeholder="Search ticker or company…" value={term} onChange={(e) => setTerm(e.target.value)} /></label>
+        <label className="text-xs font-medium">Sector<select className="control mt-1" value={view.sector ?? ""} onChange={(e) => { void navigate({ search: (prev) => ({ ...prev, sector: e.target.value, page: 1 }) }); }}><option value="">All sectors</option>{page.sectors.map((s) => <option key={s}>{s}</option>)}</select></label>
+        <label className="w-24 text-xs font-medium">Min. quality<Input type="number" min={0} max={100} className="mt-1 h-9" value={view.minScore ?? 0} onChange={(e) => { void navigate({ search: (prev) => ({ ...prev, minScore: Number(e.target.value), page: 1 }) }); }} /></label>
+        <label className="text-xs font-medium">View<select className="control mt-1" value={view.preset ?? "overview"} onChange={(e) => { setHidden([]); void navigate({ search: (prev) => ({ ...prev, preset: e.target.value }) }); }}>{PRESETS.map((p) => <option key={p} value={p}>{p === "rs" ? "Relative Strength" : p === "volume" ? "Volume & Volatility" : p === "base" ? "Base Structure" : "Overview"}</option>)}</select></label>
+        <label className="text-xs font-medium">Density<select className="control mt-1" value={view.density ?? "compact"} onChange={(e) => { void navigate({ search: (prev) => ({ ...prev, density: e.target.value }) }); }}><option value="compact">Compact</option><option value="comfortable">Comfortable</option></select></label>
+        <details className="relative"><summary className="cursor-pointer rounded-md border border-input px-3 py-2 text-sm">Columns</summary><div className="absolute right-0 z-30 mt-1 min-w-48 border border-border bg-popover p-3 text-sm shadow-sm">{columns.map((c) => <label key={c.key} className="flex items-center gap-2 py-1"><input type="checkbox" checked={!hidden.includes(c.key)} onChange={(e) => setHidden((prev) => e.target.checked ? prev.filter((h) => h !== c.key) : [...prev, c.key])} />{c.label}</label>)}</div></details>
+        <Button variant="ghost" size="sm" onClick={() => { setTerm(""); void navigate({ search: { state: "all" } }); }}>Clear all</Button>
+      </div>
+      <p className="my-3 text-xs text-muted-foreground" role="status">{page.total} results · Sorted by {columns.find((c) => c.sort === query.sort)?.label ?? query.sort} {query.dir === "desc" ? "↓" : "↑"}{query.search !== "" ? ` · Search: ${query.search}` : ""}{query.sector !== "" ? ` · Sector: ${query.sector}` : ""}{query.minScore > 0 ? ` · Quality ≥ ${query.minScore}` : ""}</p>
+      <div className="max-h-[660px] overflow-auto border-y border-border">
+        <table className="w-full whitespace-nowrap text-sm"><caption className="sr-only">Candidate results for snapshot {status.snapshotId}</caption><thead className="sticky top-0 z-20 bg-muted text-xs"><tr><th className={cn("sticky left-0 z-20 min-w-44 bg-muted text-left", cell)} aria-sort={query.sort === "ticker" ? query.dir === "asc" ? "ascending" : "descending" : "none"}><Button variant="ghost" size="sm" onClick={() => sortColumn("ticker")}>Ticker {query.sort === "ticker" ? query.dir === "asc" ? "↑" : "↓" : "↕"}</Button></th><th className={cn("text-left", cell)}>Status</th>{shown.map((c) => <th key={c.key} className={cn(c.sort !== undefined ? "text-right" : "text-left", cell)} aria-sort={query.sort === c.sort ? query.dir === "asc" ? "ascending" : "descending" : "none"}>{c.sort === undefined ? c.label : <Button variant="ghost" size="sm" onClick={() => { if (c.sort !== undefined) { sortColumn(c.sort); } }}>{c.label} {query.sort === c.sort ? query.dir === "asc" ? "↑" : "↓" : "↕"}</Button>}</th>)}</tr></thead><tbody>{page.items.map((c) => <tr key={c.info.ticker} className="group border-b border-border/60 hover:bg-accent focus-within:bg-accent"><th scope="row" className={cn("sticky left-0 z-10 bg-background text-left font-normal group-hover:bg-accent group-focus-within:bg-accent", cell)}><Link to="/stock/$ticker" params={{ ticker: c.info.ticker }} search={view} className="font-semibold text-primary">{c.info.ticker}</Link><div className="max-w-48 truncate text-xs text-muted-foreground" title={c.info.name}>{c.info.name}</div></th><td className={cell}><StateBadge state={c.analysis.state} /></td>{shown.map((col) => <td key={col.key} className={cn(col.sort !== undefined || !["exchange", "sector", "industry"].includes(col.key) ? "text-right" : "text-left", cell)} title={col.key === "dollarVolume" ? formatExactDollars(c.avgDollarVolume20d) : undefined}>{col.value(c)}</td>)}</tr>)}{page.items.length === 0 && <tr><td className="py-14 text-center text-muted-foreground" colSpan={shown.length + 2}>No candidates match these filters. Clear filters to view the universe.</td></tr>}</tbody></table>
+      </div>
+      <footer className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground"><span>Page {page.page} of {page.pageCount} · 10 rows per page</span><div className="flex gap-2"><Button variant="outline" size="sm" disabled={page.page <= 1} onClick={() => { void navigate({ search: (prev) => ({ ...prev, page: page.page - 1 }) }); }}>← Previous</Button><Button variant="outline" size="sm" disabled={page.page >= page.pageCount} onClick={() => { void navigate({ search: (prev) => ({ ...prev, page: page.page + 1 }) }); }}>Next →</Button></div></footer>
+      <p className="mt-5 border-t border-border pt-3 text-xs text-warning">⚠ Synthetic prices and fictional companies. Not point-in-time. Snapshot {status.snapshotId} · {status.adjustmentMode}.</p>
     </main>
-  );
-}
-
-function Stat({ label, value, tone = "text-foreground" }: { label: string; value: number; tone?: string }): ReactElement {
-  return (
-    <div className="rounded-md border border-border bg-card px-4 py-3">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className={cn("mt-1 font-mono text-2xl font-semibold", tone)}>{value}</div>
-    </div>
   );
 }

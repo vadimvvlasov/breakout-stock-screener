@@ -10,11 +10,35 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BacktestsRouteImport } from './routes/backtests'
+import { Route as DataHealthRouteImport } from './routes/data-health'
+import { Route as OptimizationRouteImport } from './routes/optimization'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StockTickerRouteImport } from './routes/stock.$ticker'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BacktestsRoute = BacktestsRouteImport.update({
+  id: '/backtests',
+  path: '/backtests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataHealthRoute = DataHealthRouteImport.update({
+  id: '/data-health',
+  path: '/data-health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OptimizationRoute = OptimizationRouteImport.update({
+  id: '/optimization',
+  path: '/optimization',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StockTickerRoute = StockTickerRouteImport.update({
@@ -25,27 +49,62 @@ const StockTickerRoute = StockTickerRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/backtests': typeof BacktestsRoute
+  '/data-health': typeof DataHealthRoute
+  '/optimization': typeof OptimizationRoute
+  '/settings': typeof SettingsRoute
   '/stock/$ticker': typeof StockTickerRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/backtests': typeof BacktestsRoute
+  '/data-health': typeof DataHealthRoute
+  '/optimization': typeof OptimizationRoute
+  '/settings': typeof SettingsRoute
   '/stock/$ticker': typeof StockTickerRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/backtests': typeof BacktestsRoute
+  '/data-health': typeof DataHealthRoute
+  '/optimization': typeof OptimizationRoute
+  '/settings': typeof SettingsRoute
   '/stock/$ticker': typeof StockTickerRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/stock/$ticker'
+  fullPaths:
+    | '/'
+    | '/backtests'
+    | '/data-health'
+    | '/optimization'
+    | '/settings'
+    | '/stock/$ticker'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/stock/$ticker'
-  id: '__root__' | '/' | '/stock/$ticker'
+  to:
+    | '/'
+    | '/backtests'
+    | '/data-health'
+    | '/optimization'
+    | '/settings'
+    | '/stock/$ticker'
+  id:
+    | '__root__'
+    | '/'
+    | '/backtests'
+    | '/data-health'
+    | '/optimization'
+    | '/settings'
+    | '/stock/$ticker'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BacktestsRoute: typeof BacktestsRoute
+  DataHealthRoute: typeof DataHealthRoute
+  OptimizationRoute: typeof OptimizationRoute
+  SettingsRoute: typeof SettingsRoute
   StockTickerRoute: typeof StockTickerRoute
 }
 
@@ -56,6 +115,34 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/backtests': {
+      id: '/backtests'
+      path: '/backtests'
+      fullPath: '/backtests'
+      preLoaderRoute: typeof BacktestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data-health': {
+      id: '/data-health'
+      path: '/data-health'
+      fullPath: '/data-health'
+      preLoaderRoute: typeof DataHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/optimization': {
+      id: '/optimization'
+      path: '/optimization'
+      fullPath: '/optimization'
+      preLoaderRoute: typeof OptimizationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stock/$ticker': {
@@ -70,6 +157,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BacktestsRoute: BacktestsRoute,
+  DataHealthRoute: DataHealthRoute,
+  OptimizationRoute: OptimizationRoute,
+  SettingsRoute: SettingsRoute,
   StockTickerRoute: StockTickerRoute,
 }
 export const routeTree = rootRouteImport

@@ -216,3 +216,20 @@
     background-color: var(--selection);
   }
 }
+
+@layer components {
+  .control {
+    display: block;
+    height: 2.25rem;
+    max-width: 100%;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    background: var(--background);
+    color: var(--foreground);
+    padding: 0 0.6rem;
+    font-size: 0.875rem;
+  }
+  .control:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .chart-canvas { height: 440px; width: 100%; min-width: 0; }
+  @media (max-width: 640px) { .chart-canvas { height: 340px; } }
+}

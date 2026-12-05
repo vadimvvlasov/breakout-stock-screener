@@ -1,193 +1,46 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link, createFileRoute, notFound } from '@tanstack/react-router';
-import type { ErrorComponentProps } from '@tanstack/react-router';
-import type { ReactElement, ReactNode } from "react";
-import { PriceChart } from "@/components/screener/PriceChart";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import type { ReactElement } from "react";
+import { MarketChart } from "@/components/screener/MarketChart";
 import { RsChart } from "@/components/screener/RsChart";
 import { ScoreBreakdown } from "@/components/screener/ScoreBreakdown";
-import { STATE_HINTS, fmt } from "@/components/screener/labels";
+import { EVIDENCE_LABELS, GROUP_LABELS, STATE_HINTS } from "@/components/screener/labels";
 import { StateBadge } from "@/components/screener/StateBadge";
+import { LoadError, MissingPage } from "@/components/screener/RouteStates";
+import { formatCompactDollars, formatInt, formatNumber, formatPct, formatPrice } from "@/lib/format";
+import { pageHead } from "@/lib/metadata";
+import { viewSchema } from "@/lib/screener-view";
+import type { EvidenceGroup } from "@/lib/screener/types";
 import { candidateQuery } from "@/services";
 
 export const Route = createFileRoute("/stock/$ticker")({
+  validateSearch: viewSchema,
   loader: async ({ context, params }) => {
     const detail = await context.queryClient.ensureQueryData(candidateQuery(params.ticker));
-    if (detail === null) {
-      throw notFound();
-    }
+    if (detail === null) { throw notFound(); }
     return { ticker: detail.info.ticker, name: detail.info.name };
   },
-  head: ({ loaderData }) => {
-    const title =
-      loaderData === undefined ? "Акция — скринер пробоя" : `${loaderData.ticker} — ${loaderData.name} · скринер пробоя`;
-    const description = "Разбор базы, относительной силы и рейтинга кандидата на пробой вверх.";
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:type", content: "article" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-    };
-  },
+  head: ({ loaderData }) => pageHead(loaderData === undefined ? "Candidate details" : `${loaderData.ticker} — ${loaderData.name}`, "Inspect the candidate's base, price, relative strength, eligibility evidence and data provenance."),
   component: StockPage,
-  errorComponent: StockError,
-  notFoundComponent: StockNotFound,
+  errorComponent: LoadError,
+  notFoundComponent: MissingPage,
 });
-
+const GROUPS: Array<EvidenceGroup> = ["universe", "trend", "base", "rs", "position", "volume", "volatility", "corrections", "data"];
 function StockPage(): ReactElement {
   const { ticker } = Route.useParams();
+  const view = Route.useSearch();
   const { data } = useSuspenseQuery(candidateQuery(ticker));
-  if (data === null) {
-    return <StockNotFound />;
-  }
+  if (data === null) { return <MissingPage />; }
   const a = data.analysis;
-  const closes = data.weekly.map((b) => b.close);
-
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
-      <Link to="/" search={{ state: "active" }} className="text-sm text-muted-foreground hover:text-primary">
-        ← Все кандидаты
-      </Link>
-      <header className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 border-b border-border pb-6">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-mono text-4xl font-semibold">{data.info.ticker}</h1>
-            <StateBadge state={a.state} />
-          </div>
-          <p className="mt-1 truncate text-muted-foreground">
-            {data.info.name} · {data.info.exchange} · {data.info.sector} / {data.info.industry}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">{STATE_HINTS[a.state]}</p>
-        </div>
-        <div className="shrink-0 text-right">
-          <div className="text-xs text-muted-foreground">Рейтинг</div>
-          <div className="font-mono text-4xl font-semibold text-primary">
-            {a.state === "rejected" ? "—" : a.score.total.toFixed(1)}
-          </div>
-        </div>
-      </header>
-
-      {a.failedFilters.length > 0 && (
-        <section className="mt-6 rounded-md border border-destructive/40 bg-destructive/10 p-4">
-          <h2 className="text-sm font-semibold text-destructive">Не прошла обязательные фильтры</h2>
-          <ul className="mt-2 list-disc pl-5 text-sm">
-            {a.failedFilters.map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Panel title="Недельный график · затемнена база">
-          <PriceChart bars={data.weekly} resistance={a.base?.resistance ?? null} baseStartIndex={a.base?.startIndex ?? null} />
-        </Panel>
-        <Panel title="Рейтинг, 100 баллов">
-          {a.state === "rejected" && a.base === null ? (
-            <p className="text-sm text-muted-foreground">Рейтинг не рассчитан.</p>
-          ) : (
-            <ScoreBreakdown score={a.score} />
-          )}
-        </Panel>
-      </div>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Panel title="База">
-          <Metrics
-            items={[
-              ["Длительность", a.base === null ? "—" : `${a.base.weeks} нед.`],
-              ["Глубина", fmt(a.base?.depthPct ?? null, 1, "%")],
-              ["Сопротивление", fmt(a.base?.resistance ?? null, 2)],
-              ["Касаний", String(a.base?.touches ?? "—")],
-              ["Swing Lows", String(a.base?.swingLows ?? "—")],
-              ["Повышающихся минимумов", a.base === null ? "—" : `${Math.round(a.base.higherLowsRatio * 100)}%`],
-            ]}
-          />
-        </Panel>
-        <Panel title="Цена и волатильность">
-          <Metrics
-            items={[
-              ["Дневное закрытие", `$${data.lastDailyClose.toFixed(2)}`],
-              ["Положение в базе", fmt(a.position === null ? null : a.position * 100, 0, "%")],
-              ["До сопротивления", fmt(a.distanceToResistancePct, 1, "%")],
-              ["Weekly ATR(14)", fmt(a.weeklyAtr, 2)],
-              ["Сжатие ATR%", fmt(a.atrCompressionPct, 1, "%")],
-              [
-                "Коррекция SPY",
-                a.correction === null
-                  ? "не было"
-                  : `−${a.correction.benchmarkDropPct.toFixed(1)}% / акция −${a.correction.stockDropPct.toFixed(1)}%`,
-              ],
-            ]}
-          />
-        </Panel>
-        <Panel title="Относительная сила">
-          <ul className="space-y-2 text-sm">
-            {a.relativeStrength.map((rs) => (
-              <li key={rs.benchmark} className="flex items-center justify-between gap-2">
-                <span className="font-mono">/ {rs.benchmark}</span>
-                <span className={rs.passes ? "font-mono text-success" : "font-mono text-destructive"}>
-                  −{rs.distanceFromHighPct.toFixed(1)}% от макс. · {rs.slope >= 0 ? "наклон ↑" : "наклон ↓"}
-                </span>
-              </li>
-            ))}
-            {!a.industryCompared && (
-              <li className="text-xs text-muted-foreground">Отраслевой ETF не задан — сравнение пропущено.</li>
-            )}
-          </ul>
-        </Panel>
-      </div>
-
-      <div className="mt-6">
-        <Panel title="log(Stock / ETF) · 52 недели">
-          <RsChart stock={closes} benchmarks={data.benchmarkCloses} />
-        </Panel>
-      </div>
-    </main>
-  );
-}
-
-function Panel({ title, children }: { title: string; children: ReactNode }): ReactElement {
-  return (
-    <section className="rounded-md border border-border bg-card p-4">
-      <h2 className="mb-4 font-mono text-xs uppercase tracking-wider text-muted-foreground">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function Metrics({ items }: { items: Array<[string, string]> }): ReactElement {
-  return (
-    <dl className="space-y-2 text-sm">
-      {items.map(([k, v]) => (
-        <div key={k} className="flex justify-between gap-3">
-          <dt className="text-muted-foreground">{k}</dt>
-          <dd className="text-right font-mono">{v}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function StockNotFound(): ReactElement {
-  return (
-    <main className="mx-auto max-w-xl px-4 py-24 text-center">
-      <h1 className="text-2xl font-semibold">Тикер не найден</h1>
-      <Link to="/" search={{ state: "active" }} className="mt-4 inline-block text-primary">
-        ← К списку
-      </Link>
-    </main>
-  );
-}
-
-function StockError({ error }: ErrorComponentProps): ReactElement {
-  return (
-    <main className="mx-auto max-w-xl px-4 py-24 text-center">
-      <h1 className="text-2xl font-semibold">Не удалось загрузить данные</h1>
-      <p className="mt-2 text-muted-foreground">{error.message}</p>
+    <main className="mx-auto max-w-7xl px-4 py-6">
+      <Link to="/" search={view} className="text-sm text-primary">← Back to results</Link>
+      <header className="mt-4 flex flex-wrap items-end justify-between gap-4 pb-4"><div className="min-w-0"><div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-semibold">{data.info.ticker}</h1><StateBadge state={a.state} /></div><p className="mt-1 text-sm">{data.info.name} · {data.info.exchange}</p><p className="mt-1 text-xs text-muted-foreground">{data.info.sector} / {data.info.industry}</p><p className="mt-2 text-xs text-muted-foreground">{STATE_HINTS[a.state]}</p></div><div className="flex gap-6"><div><p className="text-xs text-muted-foreground">Daily close · {data.lastDailyDate}</p><p className="text-xl font-semibold">{formatPrice(data.lastDailyClose)}</p><p className="text-xs text-muted-foreground">Avg $ volume {formatCompactDollars(data.avgDollarVolume20d)}</p></div><div><p className="text-xs text-muted-foreground">Quality / 100</p><p className="text-xl font-semibold">{a.state === "rejected" ? "—" : formatNumber(a.score.total)}</p></div></div></header>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)]"><MarketChart data={data} /><aside className="border-y border-border py-4"><h2 className="mb-3 font-semibold">Quality breakdown</h2>{a.base === null ? <p className="text-sm text-muted-foreground">Not evaluated: no eligible base.</p> : <ScoreBreakdown score={a.score} />}<p className="mt-3 text-xs text-muted-foreground">Optional bonuses rank eligible setups, not breakout success probability.</p>{a.correction === null && a.base !== null && <p className="mt-2 text-xs text-warning">Correction test: N/A. Demo rating currently assigns 5 points when no correction is found.</p>}<dl className="mt-5 space-y-2 border-t border-border pt-4 text-sm">{[{ label: "Base duration", value: `${formatInt(a.base?.weeks ?? null)} weeks` }, { label: "Depth", value: formatPct(a.base?.depthPct ?? null) }, { label: "Position in base", value: formatPct(a.position === null ? null : a.position * 100, 0) }, { label: "To resistance", value: formatPct(a.distanceToResistancePct) }, { label: "Weekly ATR(14)", value: formatNumber(a.weeklyAtr, 2) }, { label: "ATR% compression", value: formatPct(a.atrCompressionPct) }].map((m) => <div key={m.label} className="flex justify-between gap-3"><dt className="text-muted-foreground">{m.label}</dt><dd>{m.value}</dd></div>)}</dl></aside></div>
+      <section className="mt-6"><h2 className="mb-4 text-lg font-semibold">Eligibility & rating evidence</h2><div className="grid gap-x-8 gap-y-5 md:grid-cols-2">{GROUPS.map((g) => { const items = a.evidence.filter((e) => e.group === g); if (items.length === 0) { return null; } return <section key={g} className="border-t border-border pt-3"><h3 className="mb-2 text-sm font-semibold">{GROUP_LABELS[g]}</h3><ul className="space-y-3">{items.map((e) => { const s = EVIDENCE_LABELS[e.status]; return <li key={e.label} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-2 text-sm"><span className={s.cls}><span aria-hidden="true">{s.icon} </span>{s.label}</span><div><p>{e.label}</p><p className="mt-0.5 text-xs text-muted-foreground">{e.detail}</p></div></li>; })}</ul></section>; })}</div></section>
+      <section className="mt-6 border-t border-border pt-4"><h2 className="mb-3 font-semibold">Relative Strength · log(Stock / ETF)</h2><RsChart series={data.rsSeries} /><p className="mt-2 text-xs text-muted-foreground">Last 52 completed base-evaluation weeks · Each line uses its own vertical range; values are not directly comparable.</p></section>
+      {a.swings.length > 0 && <details className="mt-5 border-t border-border py-4"><summary className="cursor-pointer text-sm font-semibold">Swing pivots & confirmation dates ({a.swings.length})</summary><div className="mt-3 max-h-56 overflow-auto"><table className="w-full text-sm"><thead className="text-left"><tr><th>Type</th><th>Pivot week</th><th>Available after</th><th className="text-right">Price</th></tr></thead><tbody>{a.swings.map((s) => <tr key={`${s.kind}-${s.index}`} className="border-t border-border"><td className="py-2">Swing {s.kind}</td><td>{data.weekly[s.index]?.date ?? "—"}</td><td>{data.weekly[s.confirmedIndex]?.date ?? "—"}</td><td className="text-right">{formatPrice(s.price)}</td></tr>)}</tbody></table></div></details>}
+      <section className="mt-5 border-t border-border py-4 text-xs"><h2 className="mb-2 text-sm font-semibold">Data provenance</h2><p>{data.provenance.provider} · {data.provenance.snapshotId} · As of {data.provenance.asOf} · {data.provenance.adjustmentMode}</p><p className="mt-1 text-warning">⚠ {data.provenance.pitStatus}. Fictional companies and generated prices.</p><Link to="/data-health" className="mt-2 inline-block text-primary">View Data Health →</Link><p className="mt-2 text-muted-foreground">Methodology v0.1 demo: rating formulas remain provisional. Historical excess-return checks, exact correction pivots and backtesting are not implemented.</p></section>
     </main>
   );
 }
