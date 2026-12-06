@@ -1,40 +1,106 @@
+import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
+import { chartColor } from "@/lib/chart-theme";
+import type { Bar } from "@/lib/screener/types";
 
-const COLORS = ["stroke-chart-1", "stroke-chart-2", "stroke-chart-4"];
-const DASH = ["", "6 3", "2 3"];
+const COLORS = ["--chart-1", "--chart-2", "--chart-4"];
 
-// Draws API-provided log(Stock / ETF) series for the last 52 weeks, each
-// scaled to its own range. Series differ by color and dash pattern.
-export function RsChart({ series }: { series: Record<string, Array<number>> }): ReactElement {
-  const W = 900;
-  const H = 160;
-  const names = Object.keys(series);
+// Display API-computed log ratios with date-aligned series and a common scale.
+export function RsChart({
+  series,
+  bars,
+}: {
+  series: Record<string, Array<number>>;
+  bars: Array<Bar>;
+}): ReactElement {
+  const container = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let cancelled = false;
+    let cleanup = (): void => {};
+    const mount = async (): Promise<void> => {
+      const { createChart, LineSeries, LineStyle, ColorType } = await import("lightweight-charts");
+      const el = container.current;
+      if (el === null || cancelled) {
+        return;
+      }
+      const chart = createChart(el, {
+        autoSize: true,
+        layout: {
+          background: { type: ColorType.Solid, color: chartColor("--card") },
+          textColor: chartColor("--chart-text"),
+        },
+        grid: {
+          vertLines: { color: chartColor("--chart-grid") },
+          horzLines: { color: chartColor("--chart-grid") },
+        },
+      });
+      Object.entries(series).forEach(([name, values], index) => {
+        const line = chart.addSeries(LineSeries, {
+          color: chartColor(COLORS[index] ?? "--chart-1"),
+          lineWidth: 2,
+          lineStyle:
+            index === 0 ? LineStyle.Solid : index === 1 ? LineStyle.Dashed : LineStyle.Dotted,
+          title: name,
+          priceFormat: { type: "price", precision: 4, minMove: 0.0001 },
+        });
+        line.setData(
+          values.slice(-53, -1).flatMap((value, i) => {
+            const bar = bars[bars.length - 53 + i];
+            return bar === undefined ? [] : [{ time: bar.date, value }];
+          }),
+        );
+      });
+      chart.timeScale().fitContent();
+      cleanup = (): void => {
+        chart.remove();
+      };
+    };
+    void mount();
+    return () => {
+      cancelled = true;
+      cleanup();
+    };
+  }, [series, bars]);
   return (
     <figure>
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Relative strength lines vs ${names.join(", ")}, last 52 weeks`}>
-        {names.map((name, k) => {
-          const ratio = (series[name] ?? []).slice(-53, -1);
-          const max = Math.max(...ratio);
-          const min = Math.min(...ratio);
-          const range = max - min === 0 ? 1 : max - min;
-          const pts = ratio
-            .map((r, i) => `${((i / Math.max(ratio.length - 1, 1)) * W).toFixed(1)},${(6 + ((max - r) / range) * (H - 12)).toFixed(1)}`)
-            .join(" ");
-          return (
-            <polyline key={name} points={pts} fill="none" strokeWidth={2} strokeDasharray={DASH[k] ?? ""} className={COLORS[k] ?? "stroke-foreground"} />
-          );
-        })}
-      </svg>
+      <div
+        ref={container}
+        className="rs-chart"
+        role="img"
+        aria-label="Relative strength log ratio series, 52 completed weekly observations"
+      />
       <figcaption className="mt-2 flex flex-wrap gap-4 text-xs text-muted-foreground">
-        {names.map((name, k) => (
-          <span key={name} className="flex items-center gap-1.5">
-            <svg width="20" height="4" aria-hidden="true">
-              <line x1="0" x2="20" y1="2" y2="2" strokeWidth={3} strokeDasharray={DASH[k] ?? ""} className={COLORS[k] ?? "stroke-foreground"} />
-            </svg>
-            Stock / {name}
+        {Object.keys(series).map((name, i) => (
+          <span key={name}>
+            {i === 0 ? "━━" : i === 1 ? "┄┄" : "···"} Stock / {name}
           </span>
         ))}
       </figcaption>
+      <details className="mt-3">
+        <summary className="cursor-pointer text-xs">Relative Strength data table</summary>
+        <div className="mt-2 max-h-56 overflow-auto">
+          <table className="w-full text-right text-xs">
+            <thead>
+              <tr>
+                <th className="text-left">Date</th>
+                {Object.keys(series).map((name) => (
+                  <th key={name}>{name}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {bars.slice(-53, -1).map((bar, i) => (
+                <tr key={bar.date} className="border-t border-border">
+                  <th className="py-1 text-left font-normal">{bar.date}</th>
+                  {Object.entries(series).map(([name, values]) => (
+                    <td key={name}>{values[values.length - 53 + i]?.toFixed(4) ?? "—"}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </figure>
   );
 }

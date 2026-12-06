@@ -13,14 +13,25 @@ export const viewSchema = z.object({
   page: z.coerce.number().optional(),
   preset: z.string().optional(),
   density: z.string().optional(),
+  hidden: z.string().optional(),
 });
 export type ScreenerView = z.infer<typeof viewSchema>;
-export const STATES: Array<CandidateState> = ["pre-breakout", "breakout-watch", "confirmed-breakout", "rejected"];
+export const STATES: Array<CandidateState> = [
+  "pre-breakout",
+  "breakout-watch",
+  "confirmed-breakout",
+  "rejected",
+];
 export const PRESETS = ["overview", "base", "rs", "volume"];
 
 export function toCandidateQuery(view: ScreenerView): CandidateQuery {
   const state = STATES.find((s) => s === view.state);
-  const states = view.state === "all" ? [] : state === undefined ? STATES.filter((s) => s !== "rejected") : [state];
+  const states =
+    view.state === "all"
+      ? []
+      : state === undefined
+        ? STATES.filter((s) => s !== "rejected")
+        : [state];
   const sort: SortKey = SORT_KEYS.find((s) => s === view.sort) ?? "score";
   return {
     search: view.q ?? "",

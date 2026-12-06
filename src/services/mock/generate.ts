@@ -92,7 +92,12 @@ export function generateBenchmark(seed: number, start: number, drift: number): A
     closes.push(p);
   }
   const vols = closes.map(() => 5e7 * (0.8 + rand() * 0.4));
-  return toBars(closes, vols, rand, closes.map(() => null));
+  return toBars(
+    closes,
+    vols,
+    rand,
+    closes.map(() => null),
+  );
 }
 
 export interface GeneratedStock {
@@ -175,5 +180,11 @@ export function generateStock(stock: MockStock): GeneratedStock {
     lastDailyClose = c * (1 + (rand() - 0.3) * 0.01);
   }
 
-  return { weekly: toBars(closes, vols, rand, caps, [...closes.slice(0, flatWeeks + uptrendWeeks).map(() => 1.5), ...spreads]), lastDailyClose };
+  return {
+    weekly: toBars(closes, vols, rand, caps, [
+      ...closes.slice(0, flatWeeks + uptrendWeeks).map(() => 1.5),
+      ...spreads,
+    ]),
+    lastDailyClose,
+  };
 }

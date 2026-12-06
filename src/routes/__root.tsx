@@ -83,10 +83,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Pre-breakout Stock Screener" },
-      { name: "description", content: "Daily scan of US leaders forming a continuation base before an upside breakout." },
+      {
+        name: "description",
+        content: "Daily scan of US leaders forming a continuation base before an upside breakout.",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "Pre-breakout Stock Screener" },
-      { property: "og:description", content: "Daily scan of US leaders forming a continuation base before an upside breakout." },
+      {
+        property: "og:description",
+        content: "Daily scan of US leaders forming a continuation base before an upside breakout.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },

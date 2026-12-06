@@ -233,3 +233,5 @@
   .chart-canvas { height: 440px; width: 100%; min-width: 0; }
   @media (max-width: 640px) { .chart-canvas { height: 340px; } }
 }
+
+.rs-chart { height: 220px; width: 100%; min-width: 0; }

@@ -1,4 +1,10 @@
-export function pageHead(title: string, description: string) {
+interface PageHead {
+  meta: Array<
+    { title: string } | { name: string; content: string } | { property: string; content: string }
+  >;
+}
+
+export function pageHead(title: string, description: string): PageHead {
   return {
     meta: [
       { title: `${title} · Pre-breakout Screener` },

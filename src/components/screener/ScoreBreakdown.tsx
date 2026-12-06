@@ -22,7 +22,10 @@ export function ScoreBreakdown({ score }: { score: Score }): ReactElement {
             </th>
             <td className="w-24 py-1.5">
               <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                <div className="h-full bg-primary" style={{ width: `${(score[p.key] / p.max) * 100}%` }} />
+                <div
+                  className="h-full bg-primary"
+                  style={{ width: `${(score[p.key] / p.max) * 100}%` }}
+                />
               </div>
             </td>
             <td className="w-20 py-1.5 text-right">

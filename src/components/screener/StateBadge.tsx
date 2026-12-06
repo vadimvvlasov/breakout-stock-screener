@@ -6,7 +6,10 @@ import { STATE_LABELS } from "./labels";
 const STYLES: Record<CandidateState, { cls: string; icon: string }> = {
   "pre-breakout": { cls: "border-state-pre-breakout text-state-pre-breakout", icon: "◔" },
   "breakout-watch": { cls: "border-state-breakout-watch text-state-breakout-watch", icon: "◑" },
-  "confirmed-breakout": { cls: "border-state-confirmed-breakout text-state-confirmed-breakout", icon: "●" },
+  "confirmed-breakout": {
+    cls: "border-state-confirmed-breakout text-state-confirmed-breakout",
+    icon: "●",
+  },
   rejected: { cls: "border-state-rejected text-state-rejected", icon: "○" },
 };
 

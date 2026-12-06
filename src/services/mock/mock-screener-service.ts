@@ -30,19 +30,30 @@ const wait = (ms: number): Promise<void> =>
       });
 
 const addDays = (iso: string, days: number): string => {
-  const t = Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+  const t = Date.UTC(
+    Number(iso.slice(0, 4)),
+    Number(iso.slice(5, 7)) - 1,
+    Number(iso.slice(8, 10)),
+  );
   return new Date(t + days * 86_400_000).toISOString().slice(0, 10);
 };
 
 // Splits each weekly bar into five sessions (Mon–Fri) and appends the sessions
 // completed after the last full week, ending at the last daily close.
-export function dailyFromWeekly(weekly: Array<Bar>, lastDailyClose: number, seed: number): Array<Bar> {
+export function dailyFromWeekly(
+  weekly: Array<Bar>,
+  lastDailyClose: number,
+  seed: number,
+): Array<Bar> {
   const rand = mulberry32(seed);
   const out: Array<Bar> = [];
   for (const w of weekly) {
     let prev = w.open;
     for (let d = 0; d < 5; d++) {
-      const close = d === 4 ? w.close : w.open + ((w.close - w.open) * (d + 1)) / 5 + (rand() - 0.5) * (w.high - w.low) * 0.3;
+      const close =
+        d === 4
+          ? w.close
+          : w.open + ((w.close - w.open) * (d + 1)) / 5 + (rand() - 0.5) * (w.high - w.low) * 0.3;
       const c = Math.min(w.high, Math.max(w.low, close));
       out.push({
         date: addDays(w.date, d - 4),
@@ -106,10 +117,16 @@ const sortValue = (c: CandidateSummary, key: SortKey): number | string | null =>
       return a.base?.touches ?? null;
     }
   }
+  return null;
 };
 
 // Unknown values always sort last, whatever the direction.
-export function compareCandidates(x: CandidateSummary, y: CandidateSummary, key: SortKey, dir: "asc" | "desc"): number {
+export function compareCandidates(
+  x: CandidateSummary,
+  y: CandidateSummary,
+  key: SortKey,
+  dir: "asc" | "desc",
+): number {
   const a = sortValue(x, key);
   const b = sortValue(y, key);
   if (a === null || b === null) {
@@ -123,10 +140,22 @@ export function compareCandidates(x: CandidateSummary, y: CandidateSummary, key:
   return diff === 0 ? x.info.ticker.localeCompare(y.info.ticker) : diff * sign;
 }
 
+const toSummary = (d: CandidateDetail): CandidateSummary => ({
+  info: d.info,
+  lastDailyClose: d.lastDailyClose,
+  lastDailyDate: d.lastDailyDate,
+  avgDollarVolume20d: d.avgDollarVolume20d,
+  analysis: d.analysis,
+});
+
+interface BenchmarkData {
+  [ticker: string]: Array<number>;
+}
+
 export function createMockScreenerService(options: MockOptions = {}): ScreenerService {
   const latency = options.latencyMs ?? 0;
   let cache: Array<CandidateDetail> | null = null;
-  let benchmarkCache: Record<string, Array<number>> = {};
+  let benchmarkCache: BenchmarkData = {};
   const provenance: Provenance = {
     provider: "Mock generator",
     snapshotId: `mock-${SCAN_DATE}`,
@@ -182,14 +211,6 @@ export function createMockScreenerService(options: MockOptions = {}): ScreenerSe
     return cache;
   };
 
-  const toSummary = (d: CandidateDetail): CandidateSummary => ({
-    info: d.info,
-    lastDailyClose: d.lastDailyClose,
-    lastDailyDate: d.lastDailyDate,
-    avgDollarVolume20d: d.avgDollarVolume20d,
-    analysis: d.analysis,
-  });
-
   const status = (): DataStatus => {
     const all = build();
     const counts: Record<CandidateState, number> = {
@@ -201,7 +222,13 @@ export function createMockScreenerService(options: MockOptions = {}): ScreenerSe
     for (const d of all) {
       counts[d.analysis.state] += 1;
     }
-    return { ...provenance, universeSize: all.length, coverage: "complete", freshness: "fresh", counts };
+    return {
+      ...provenance,
+      universeSize: all.length,
+      coverage: "complete",
+      freshness: "fresh",
+      counts,
+    };
   };
 
   return {
@@ -214,7 +241,11 @@ export function createMockScreenerService(options: MockOptions = {}): ScreenerSe
       const all = build().map((d) => toSummary(d));
       const term = query.search.trim().toLowerCase();
       const filtered = all.filter((c) => {
-        if (term !== "" && !c.info.ticker.toLowerCase().includes(term) && !c.info.name.toLowerCase().includes(term)) {
+        if (
+          term !== "" &&
+          !c.info.ticker.toLowerCase().includes(term) &&
+          !c.info.name.toLowerCase().includes(term)
+        ) {
           return false;
         }
         if (query.states.length > 0 && !query.states.includes(c.analysis.state)) {
@@ -223,7 +254,10 @@ export function createMockScreenerService(options: MockOptions = {}): ScreenerSe
         if (query.sector !== "" && c.info.sector !== query.sector) {
           return false;
         }
-        if (query.minScore > 0 && (c.analysis.state === "rejected" || c.analysis.score.total < query.minScore)) {
+        if (
+          query.minScore > 0 &&
+          (c.analysis.state === "rejected" || c.analysis.score.total < query.minScore)
+        ) {
           return false;
         }
         return true;
@@ -257,10 +291,23 @@ export function createMockScreenerService(options: MockOptions = {}): ScreenerSe
         status: s,
         checks: [
           { label: "Latest ingestion", status: "ok", detail: `Completed for session ${s.asOf}.` },
-          { label: "Universe coverage", status: "ok", detail: `${s.universeSize} of ${s.universeSize} symbols loaded.` },
+          {
+            label: "Universe coverage",
+            status: "ok",
+            detail: `${s.universeSize} of ${s.universeSize} symbols loaded.`,
+          },
           { label: "Missing / stale bars", status: "ok", detail: "None detected." },
-          { label: "Industry ETF mapping", status: unmapped > 0 ? "warning" : "ok", detail: `${unmapped} stocks have no industry ETF; compared to SPY and sector only.` },
-          { label: "Point-in-time universe", status: "error", detail: "Synthetic data; delisted companies are not modelled. Backtests would carry survivorship bias." },
+          {
+            label: "Industry ETF mapping",
+            status: unmapped > 0 ? "warning" : "ok",
+            detail: `${unmapped} stocks have no industry ETF; compared to SPY and sector only.`,
+          },
+          {
+            label: "Point-in-time universe",
+            status: "error",
+            detail:
+              "Synthetic data; delisted companies are not modelled. Backtests would carry survivorship bias.",
+          },
         ],
         benchmarks,
         limitations: [

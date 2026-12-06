@@ -1,1 +1,1 @@
-- [ ] Apply uploaded design-system.md to the screener
+- [x] Apply uploaded design-system.md to the screener

@@ -58,3 +58,6 @@ them unused.
 - All data access goes through the `ScreenerService` interface in `src/services/screener-service.ts`; UI imports only `@/services` (query options + `screenerService`). Why: one place to swap the mock for a real backend.
 - `src/services/mock/` holds the deterministic mock (seeded PRNG, fictional tickers). Why: app runs with no backend and SSR/client render identical data.
 - Screener rules (filters, rating, states) are pure functions in `src/lib/screener/`, with thresholds in `RULES` in `analyze.ts`, covered by tests in `src/test/`. Why: rules from the spec must be testable without UI or data source.
+- Render market charts with the approved `lightweight-charts` dependency, dynamically loaded after hydration; convert CSS oklch tokens through canvas for its sRGB parser. Why: use canonical API bars without SSR or color-parser failures.
+- The mock service owns result filtering, sorting, pagination, evidence and financial series; URL search owns screener presentation state. Why: candidate navigation preserves context and the UI does not calculate screening results.
+- Device-only theme preferences may use localStorage; financial data never does. Why: display preferences do not require a backend and never replace service data.

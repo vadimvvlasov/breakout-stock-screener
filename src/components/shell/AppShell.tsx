@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { ClientOnly, Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
+import { useTheme } from "./theme";
 import { dataStatusQuery } from "@/services";
 
 const NAV = [
@@ -35,6 +36,7 @@ function DataStatusIndicator(): ReactElement {
 }
 
 export function AppShell({ children }: { children: ReactNode }): ReactElement {
+  useTheme();
   return (
     <div className="min-h-screen">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-2">
@@ -60,7 +62,11 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
               </ul>
             </nav>
           </div>
-          <DataStatusIndicator />
+          <ClientOnly
+            fallback={<span className="text-xs text-muted-foreground">Loading data status…</span>}
+          >
+            <DataStatusIndicator />
+          </ClientOnly>
         </div>
       </header>
       <div id="main">{children}</div>

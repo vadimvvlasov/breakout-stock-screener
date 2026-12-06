@@ -12,7 +12,8 @@ export function useTheme(): [Theme, (t: Theme) => void] {
   useEffect(() => {
     const saved = window.localStorage.getItem(KEY);
     const initial: Theme =
-      saved === "dark" || (saved === null && window.matchMedia("(prefers-color-scheme: dark)").matches)
+      saved === "dark" ||
+      (saved === null && window.matchMedia("(prefers-color-scheme: dark)").matches)
         ? "dark"
         : "light";
     setTheme(initial);
