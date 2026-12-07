@@ -1,0 +1,101 @@
+{
+  "provenance": {
+    "snapshot_id": "syn-2026-12-04",
+    "provider_id": "static-fixtures",
+    "rule_version": "adr-016-fixture-v1",
+    "algorithm_commit": "fixture000",
+    "as_of_date": "2026-12-04",
+    "data_through": "2026-12-04",
+    "adjustment_mode": "split_adjusted",
+    "data_kind": "synthetic",
+    "synthetic": true,
+    "pit": {
+      "labels": [
+        "SURVIVORSHIP_BIASED",
+        "GICS_HISTORICAL_UNAVAILABLE"
+      ],
+      "limitations": [
+        "Current universe only",
+        "Historical GICS mappings are unavailable"
+      ]
+    }
+  },
+  "latest_ingestion_at": "2026-12-05T01:42:00Z",
+  "universe_size": 8,
+  "bar_quality_counts": {
+    "valid": 6,
+    "stale": 1,
+    "partial": 1
+  },
+  "benchmarks": [
+    {
+      "ticker": "SPY",
+      "available": true,
+      "weeks": 260
+    },
+    {
+      "ticker": "XLK",
+      "available": true,
+      "weeks": 260
+    },
+    {
+      "ticker": "XLV",
+      "available": true,
+      "weeks": 260
+    },
+    {
+      "ticker": "XLI",
+      "available": true,
+      "weeks": 260
+    },
+    {
+      "ticker": "XLE",
+      "available": true,
+      "weeks": 260
+    },
+    {
+      "ticker": "XLY",
+      "available": true,
+      "weeks": 260
+    },
+    {
+      "ticker": "IGV",
+      "available": true,
+      "weeks": 260
+    },
+    {
+      "ticker": "IHI",
+      "available": true,
+      "weeks": 260
+    },
+    {
+      "ticker": "VIS",
+      "available": true,
+      "weeks": 260
+    },
+    {
+      "ticker": "FDN",
+      "available": true,
+      "weeks": 260
+    },
+    {
+      "ticker": "OIH",
+      "available": false,
+      "weeks": 0
+    },
+    {
+      "ticker": "XRT",
+      "available": true,
+      "weeks": 260
+    },
+    {
+      "ticker": "IYT",
+      "available": true,
+      "weeks": 260
+    }
+  ],
+  "warnings": [
+    "1 instrument has stale bars.",
+    "1 instrument has partial history."
+  ]
+}

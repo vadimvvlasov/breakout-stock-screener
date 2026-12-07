@@ -10,37 +10,35 @@ export const viewSchema = z.object({
   minScore: z.coerce.number().optional(),
   sort: z.string().optional(),
   dir: z.string().optional(),
-  page: z.coerce.number().optional(),
+  cursor: z.string().optional(),
+  cursor_stack: z.array(z.string()).optional(),
   preset: z.string().optional(),
   density: z.string().optional(),
   hidden: z.string().optional(),
 });
 export type ScreenerView = z.infer<typeof viewSchema>;
 export const STATES: Array<CandidateState> = [
-  "pre-breakout",
-  "breakout-watch",
-  "confirmed-breakout",
-  "rejected",
+  "pre_breakout",
+  "breakout_watch",
+  "confirmed_breakout",
+  "not_candidate",
 ];
-export const PRESETS = ["overview", "base", "rs", "volume"];
+export const DEFAULT_STATES: Array<CandidateState> = ["pre_breakout", "breakout_watch"];
+export const PRESETS = ["overview", "base"];
 
 export function toCandidateQuery(view: ScreenerView): CandidateQuery {
-  const state = STATES.find((s) => s === view.state);
-  const states =
-    view.state === "all"
-      ? []
-      : state === undefined
-        ? STATES.filter((s) => s !== "rejected")
-        : [state];
-  const sort: SortKey = SORT_KEYS.find((s) => s === view.sort) ?? "score";
+  const selected = STATES.find((state) => state === view.state);
+  const state =
+    view.state === "all" ? [] : selected === undefined ? DEFAULT_STATES : [selected];
+  const sortBy: SortKey = SORT_KEYS.find((key) => key === view.sort) ?? "score";
   return {
-    search: view.q ?? "",
-    states,
+    q: view.q ?? "",
+    state,
     sector: view.sector ?? "",
-    minScore: Math.min(100, Math.max(0, view.minScore ?? 0)),
-    sort,
-    dir: view.dir === "asc" ? "asc" : "desc",
-    page: Math.max(1, Math.floor(view.page ?? 1)),
-    pageSize: 10,
+    min_score: Math.min(100, Math.max(0, view.minScore ?? 0)),
+    sort_by: sortBy,
+    sort_order: view.dir === "asc" ? "asc" : "desc",
+    limit: 4,
+    cursor: view.cursor ?? null,
   };
 }

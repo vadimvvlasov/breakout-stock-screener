@@ -1,12 +1,14 @@
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ProvenanceBadges } from "@/components/screener/ProvenanceBadges";
+import { LoadError, MissingPage } from "@/components/screener/RouteStates";
+import { PageSkeleton } from "@/components/screener/Skeletons";
 import { STATE_LABELS } from "@/components/screener/labels";
 import { StateBadge } from "@/components/screener/StateBadge";
-import { LoadError, MissingPage } from "@/components/screener/RouteStates";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   formatCompactDollars,
   formatExactDollars,
@@ -17,18 +19,19 @@ import {
 } from "@/lib/format";
 import { pageHead } from "@/lib/metadata";
 import { PRESETS, STATES, toCandidateQuery, viewSchema } from "@/lib/screener-view";
-import type { CandidateSummary } from "@/lib/screener/types";
+import type { CandidateListItem } from "@/lib/screener/types";
 import { cn } from "@/lib/utils";
-import { candidatesQuery, dataStatusQuery } from "@/services";
+import { candidatesQuery, dataStatusQuery, latestRunQuery } from "@/services";
 import type { SortKey } from "@/services";
 
 export const Route = createFileRoute("/")({
   validateSearch: viewSchema,
   loaderDeps: ({ search }) => toCandidateQuery(search),
   loader: async ({ context, deps }) => {
+    const run = await context.queryClient.ensureQueryData(latestRunQuery);
     await Promise.all([
       context.queryClient.ensureQueryData(dataStatusQuery),
-      context.queryClient.ensureQueryData(candidatesQuery(deps)),
+      context.queryClient.ensureQueryData(candidatesQuery(run.run_id, deps)),
     ]);
   },
   head: () =>
@@ -37,6 +40,7 @@ export const Route = createFileRoute("/")({
       "US stock candidates, base structure, relative strength and transparent quality ratings.",
     ),
   component: Index,
+  pendingComponent: () => <PageSkeleton label="Loading screener" />,
   errorComponent: LoadError,
   notFoundComponent: MissingPage,
 });
@@ -45,141 +49,83 @@ interface Column {
   label: string;
   key: string;
   sort?: SortKey;
-  value: (c: CandidateSummary) => string;
+  numeric?: boolean;
+  value: (item: CandidateListItem) => string;
 }
 const OVERVIEW: Array<Column> = [
-  { key: "exchange", label: "Exchange", value: (c) => c.info.exchange },
-  { key: "price", label: "Price", sort: "price", value: (c) => formatPrice(c.lastDailyClose) },
+  { key: "exchange", label: "Exchange", value: (item) => item.exchange },
+  {
+    key: "price",
+    label: "Price",
+    numeric: true,
+    value: (item) => formatPrice(item.close),
+  },
   {
     key: "dollarVolume",
     label: "Avg $ volume",
-    sort: "dollarVolume",
-    value: (c) => formatCompactDollars(c.avgDollarVolume20d),
+    sort: "dollar_volume_20d",
+    numeric: true,
+    value: (item) => formatCompactDollars(item.dollar_volume_20d),
   },
   {
     key: "score",
     label: "Quality",
     sort: "score",
-    value: (c) => (c.analysis.state === "rejected" ? "—" : formatNumber(c.analysis.score.total)),
+    numeric: true,
+    value: (item) => formatNumber(item.score_total),
   },
   {
     key: "baseWeeks",
     label: "Base · wk",
-    sort: "baseWeeks",
-    value: (c) => formatInt(c.analysis.base?.weeks ?? null),
+    sort: "base_weeks",
+    numeric: true,
+    value: (item) => formatInt(item.base_weeks),
   },
   {
     key: "position",
     label: "Position",
     sort: "position",
-    value: (c) => formatPct(c.analysis.position === null ? null : c.analysis.position * 100, 0),
+    numeric: true,
+    value: (item) => formatPct(item.position, 0),
   },
   {
     key: "distance",
     label: "To resistance",
-    sort: "distance",
-    value: (c) => formatPct(c.analysis.distanceToResistancePct),
+    sort: "distance_to_resistance",
+    numeric: true,
+    value: (item) => formatPct(item.distance_to_resistance),
   },
 ];
 const BASE: Array<Column> = [
   {
     key: "resistance",
     label: "Resistance",
-    value: (c) => formatPrice(c.analysis.base?.resistance ?? null),
-  },
-  { key: "low", label: "Base low", value: (c) => formatPrice(c.analysis.base?.lowestLow ?? null) },
-  {
-    key: "high",
-    label: "Base high",
-    value: (c) => formatPrice(c.analysis.base?.highestHigh ?? null),
+    numeric: true,
+    value: (item) => formatPrice(item.resistance),
   },
   {
     key: "depth",
     label: "Depth",
-    sort: "depth",
-    value: (c) => formatPct(c.analysis.base?.depthPct ?? null),
+    sort: "base_depth",
+    numeric: true,
+    value: (item) => formatPct(item.base_depth),
   },
-  {
-    key: "touches",
-    label: "Touches",
-    sort: "touches",
-    value: (c) => formatInt(c.analysis.base?.touches ?? null),
-  },
-  { key: "lows", label: "Swing lows", value: (c) => formatInt(c.analysis.base?.swingLows ?? null) },
-  {
-    key: "rising",
-    label: "Rising lows",
-    value: (c) =>
-      formatPct(c.analysis.base === null ? null : c.analysis.base.higherLowsRatio * 100, 0),
-  },
+  ...OVERVIEW.slice(4),
 ];
-const RS: Array<Column> = [
-  {
-    key: "spy",
-    label: "SPY · from high",
-    value: (c) =>
-      formatPct(
-        c.analysis.relativeStrength.find((r) => r.benchmark === "SPY")?.distanceFromHighPct ?? null,
-      ),
-  },
-  { key: "sector", label: "Sector ETF", value: (c) => c.info.sectorEtf },
-  {
-    key: "sectorDistance",
-    label: "Sector · from high",
-    value: (c) =>
-      formatPct(
-        c.analysis.relativeStrength.find((r) => r.benchmark === c.info.sectorEtf)
-          ?.distanceFromHighPct ?? null,
-      ),
-  },
-  { key: "industry", label: "Industry ETF", value: (c) => c.info.industryEtf ?? "N/A" },
-  {
-    key: "industryDistance",
-    label: "Industry · from high",
-    value: (c) =>
-      formatPct(
-        c.analysis.relativeStrength.find((r) => r.benchmark === c.info.industryEtf)
-          ?.distanceFromHighPct ?? null,
-      ),
-  },
-];
-const VOLUME: Array<Column> = [
-  {
-    key: "dollarVolume",
-    label: "Avg $ volume",
-    sort: "dollarVolume",
-    value: (c) => formatCompactDollars(c.avgDollarVolume20d),
-  },
-  { key: "atr", label: "Weekly ATR(14)", value: (c) => formatNumber(c.analysis.weeklyAtr, 2) },
-  {
-    key: "compression",
-    label: "ATR% compression",
-    value: (c) => formatPct(c.analysis.atrCompressionPct),
-  },
-  {
-    key: "volumeScore",
-    label: "Volume points / 15",
-    value: (c) => (c.analysis.base === null ? "—" : formatNumber(c.analysis.score.volume)),
-  },
-];
-interface ColumnPresets {
-  [preset: string]: Array<Column>;
-}
-const COLUMNS: ColumnPresets = {
-  overview: OVERVIEW,
-  base: BASE,
-  rs: RS,
-  volume: VOLUME,
-};
+const COLUMNS: Record<string, Array<Column>> = { overview: OVERVIEW, base: BASE };
 
 function Index(): ReactElement {
   const view = Route.useSearch();
   const navigate = Route.useNavigate();
   const query = toCandidateQuery(view);
   const client = useQueryClient();
+  const { data: run, isFetching: runFetching } = useSuspenseQuery(latestRunQuery);
   const { data: status } = useSuspenseQuery(dataStatusQuery);
-  const { data: page } = useSuspenseQuery(candidatesQuery(query));
+  const { data: result, isFetching: listFetching } = useSuspenseQuery(
+    candidatesQuery(run.run_id, query),
+  );
   const [term, setTerm] = useState(view.q ?? "");
+  const refreshing = runFetching || listFetching;
   useEffect(() => {
     setTerm(view.q ?? "");
   }, [view.q]);
@@ -188,35 +134,52 @@ function Index(): ReactElement {
       return () => {};
     }
     const timer = window.setTimeout(() => {
-      void navigate({ search: (prev) => ({ ...prev, q: term, page: 1 }), replace: true });
+      void navigate({
+        search: (previous) => ({
+          ...previous,
+          q: term,
+          cursor: undefined,
+          cursor_stack: undefined,
+        }),
+        replace: true,
+      });
     }, 300);
     return () => {
       window.clearTimeout(timer);
     };
   }, [term, view.q, navigate]);
+
   const columns = COLUMNS[view.preset ?? "overview"] ?? OVERVIEW;
-  const hidden = view.hidden?.split(",").filter((h) => h !== "") ?? [];
-  const setHidden = (values: Array<string>): void => {
-    void navigate({ search: (prev) => ({ ...prev, hidden: values.join(",") }) });
-  };
-  const shown = columns.filter((c) => !hidden.includes(c.key));
+  const hidden = view.hidden?.split(",").filter((key) => key !== "") ?? [];
+  const shown = columns.filter((column) => !hidden.includes(column.key));
   const cell = view.density === "comfortable" ? "px-3 py-4" : "px-3 py-2";
-  const active = status.universeSize - status.counts.rejected;
-  const sortColumn = (key: SortKey): void => {
+  const selectedStates = query.state.length === 0 ? STATES : query.state;
+  const selectedRunTotal = selectedStates.reduce(
+    (sum, state) => sum + (run.counts_by_state[state] ?? 0),
+    0,
+  );
+  const cursorStack = view.cursor_stack ?? [];
+  const resetCursor = (updates: Record<string, string | number | undefined>): void => {
     void navigate({
-      search: (prev) => ({
-        ...prev,
-        sort: key,
-        dir: query.sort === key && query.dir === "desc" ? "asc" : "desc",
-        page: 1,
+      search: (previous) => ({
+        ...previous,
+        ...updates,
+        cursor: undefined,
+        cursor_stack: undefined,
       }),
+    });
+  };
+  const sortColumn = (key: SortKey): void => {
+    resetCursor({
+      sort: key,
+      dir: query.sort_by === key && query.sort_order === "desc" ? "asc" : "desc",
     });
   };
   return (
     <main className="mx-auto max-w-7xl px-4 py-6">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div>
-          <p className="text-xs font-medium text-muted-foreground">US EQUITIES · NYSE / NASDAQ</p>
+          <p className="text-xs font-medium text-muted-foreground">US EQUITIES · {run.run_id}</p>
           <h1 className="mt-1 text-2xl font-semibold">Pre-breakout stock screener</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Quality ranking of continuation bases — not a probability or trade recommendation.
@@ -227,41 +190,50 @@ function Index(): ReactElement {
           size="sm"
           onClick={() => {
             void client.invalidateQueries({ queryKey: ["candidates"] });
+            void client.invalidateQueries(latestRunQuery);
             void client.invalidateQueries(dataStatusQuery);
           }}
         >
           ↻ Refresh
         </Button>
       </header>
-      <dl className="mt-5 grid grid-cols-2 gap-4 border-b border-border pb-5 sm:grid-cols-4">
+      <p className="mt-2 min-h-5 text-xs text-muted-foreground" role="status" aria-live="polite">
+        {refreshing ? "Refreshing; current results remain visible…" : `Run completed ${run.created_at}`}
+      </p>
+      {status.warnings.length > 0 && (
+        <div className="mt-2 border-y border-warning py-2 text-xs text-warning" role="status">
+          <strong>Partial / stale data:</strong> {status.warnings.join(" ")}
+        </div>
+      )}
+      <dl className="mt-4 grid grid-cols-2 gap-4 border-b border-border pb-5 sm:grid-cols-4">
         {[
-          { label: "Universe", value: status.universeSize },
-          { label: "Pre-breakout", value: status.counts["pre-breakout"] },
-          { label: "Breakout watch", value: status.counts["breakout-watch"] },
-          { label: "Confirmed breakout", value: status.counts["confirmed-breakout"] },
-        ].map((s) => (
-          <div key={s.label}>
-            <dt className="text-xs text-muted-foreground">{s.label}</dt>
-            <dd className="mt-1 text-xl font-semibold">{s.value}</dd>
+          { label: "Evaluated", value: run.evaluated },
+          { label: "Pre-breakout", value: run.counts_by_state.pre_breakout },
+          { label: "Breakout watch", value: run.counts_by_state.breakout_watch },
+          { label: "Confirmed breakout", value: run.counts_by_state.confirmed_breakout },
+        ].map((item) => (
+          <div key={item.label}>
+            <dt className="text-xs text-muted-foreground">{item.label}</dt>
+            <dd className="mt-1 text-xl font-semibold">{item.value ?? "—"}</dd>
           </div>
         ))}
       </dl>
       <div className="mt-4 flex flex-wrap gap-1" aria-label="Candidate status filters">
-        {["active", ...STATES, "all"].map((s) => (
+        {["active", ...STATES, "all"].map((state) => (
           <Button
-            key={s}
+            key={state}
             size="sm"
-            variant={(view.state ?? "active") === s ? "secondary" : "ghost"}
-            aria-pressed={(view.state ?? "active") === s}
+            variant={(view.state ?? "active") === state ? "secondary" : "ghost"}
+            aria-pressed={(view.state ?? "active") === state}
             onClick={() => {
-              void navigate({ search: (prev) => ({ ...prev, state: s, page: 1 }) });
+              resetCursor({ state });
             }}
           >
-            {s === "active"
-              ? `Candidates (${active})`
-              : s === "all"
+            {state === "active"
+              ? "Candidates"
+              : state === "all"
                 ? "All"
-                : STATE_LABELS[STATES.find((v) => v === s) ?? "rejected"]}
+                : STATE_LABELS[STATES.find((value) => value === state) ?? "not_candidate"]}
           </Button>
         ))}
       </div>
@@ -273,8 +245,8 @@ function Index(): ReactElement {
             aria-label="Ticker or company"
             placeholder="Search ticker or company…"
             value={term}
-            onChange={(e) => {
-              setTerm(e.target.value);
+            onChange={(event) => {
+              setTerm(event.target.value);
             }}
           />
         </label>
@@ -284,13 +256,15 @@ function Index(): ReactElement {
             aria-label="Sector"
             className="control mt-1"
             value={view.sector ?? ""}
-            onChange={(e) => {
-              void navigate({ search: (prev) => ({ ...prev, sector: e.target.value, page: 1 }) });
+            onChange={(event) => {
+              resetCursor({ sector: event.target.value });
             }}
           >
             <option value="">All sectors</option>
-            {page.sectors.map((s) => (
-              <option key={s}>{s}</option>
+            {run.facets.sectors.map((sector) => (
+              <option key={sector.key} value={sector.label}>
+                {sector.label} ({sector.count})
+              </option>
             ))}
           </select>
         </label>
@@ -303,10 +277,8 @@ function Index(): ReactElement {
             max={100}
             className="mt-1 h-9"
             value={view.minScore ?? 0}
-            onChange={(e) => {
-              void navigate({
-                search: (prev) => ({ ...prev, minScore: Number(e.target.value), page: 1 }),
-              });
+            onChange={(event) => {
+              resetCursor({ minScore: Number(event.target.value) });
             }}
           />
         </label>
@@ -316,20 +288,13 @@ function Index(): ReactElement {
             aria-label="View"
             className="control mt-1"
             value={view.preset ?? "overview"}
-            onChange={(e) => {
-              setHidden([]);
-              void navigate({ search: (prev) => ({ ...prev, preset: e.target.value }) });
+            onChange={(event) => {
+              resetCursor({ preset: event.target.value, hidden: "" });
             }}
           >
-            {PRESETS.map((p) => (
-              <option key={p} value={p}>
-                {p === "rs"
-                  ? "Relative Strength"
-                  : p === "volume"
-                    ? "Volume & Volatility"
-                    : p === "base"
-                      ? "Base Structure"
-                      : "Overview"}
+            {PRESETS.map((preset) => (
+              <option key={preset} value={preset}>
+                {preset === "base" ? "Base Structure" : "Overview"}
               </option>
             ))}
           </select>
@@ -340,8 +305,10 @@ function Index(): ReactElement {
             aria-label="Density"
             className="control mt-1"
             value={view.density ?? "compact"}
-            onChange={(e) => {
-              void navigate({ search: (prev) => ({ ...prev, density: e.target.value }) });
+            onChange={(event) => {
+              void navigate({
+                search: (previous) => ({ ...previous, density: event.target.value }),
+              });
             }}
           >
             <option value="compact">Compact</option>
@@ -353,18 +320,21 @@ function Index(): ReactElement {
             Columns
           </summary>
           <div className="absolute right-0 z-30 mt-1 min-w-48 border border-border bg-popover p-3 text-sm shadow-sm">
-            {columns.map((c) => (
-              <label key={c.key} className="flex items-center gap-2 py-1">
+            {columns.map((column) => (
+              <label key={column.key} className="flex items-center gap-2 py-1">
                 <input
                   type="checkbox"
-                  checked={!hidden.includes(c.key)}
-                  onChange={(e) => {
-                    setHidden(
-                      e.target.checked ? hidden.filter((h) => h !== c.key) : [...hidden, c.key],
-                    );
+                  checked={!hidden.includes(column.key)}
+                  onChange={(event) => {
+                    const values = event.target.checked
+                      ? hidden.filter((key) => key !== column.key)
+                      : [...hidden, column.key];
+                    void navigate({
+                      search: (previous) => ({ ...previous, hidden: values.join(",") }),
+                    });
                   }}
                 />
-                {c.label}
+                {column.label}
               </label>
             ))}
           </div>
@@ -381,23 +351,24 @@ function Index(): ReactElement {
         </Button>
       </div>
       <p className="my-3 text-xs text-muted-foreground" role="status">
-        {page.total} results · Sorted by{" "}
-        {columns.find((c) => c.sort === query.sort)?.label ?? query.sort}{" "}
-        {query.dir === "desc" ? "↓" : "↑"}
-        {query.search === "" ? "" : ` · Search: ${query.search}`}
+        {result.items.length} rows · {selectedRunTotal} in selected states for this run · Sorted by{" "}
+        {query.sort_by} {query.sort_order === "desc" ? "↓" : "↑"}
+        {query.q === "" ? "" : ` · Search: ${query.q}`}
         {query.sector === "" ? "" : ` · Sector: ${query.sector}`}
-        {query.minScore > 0 ? ` · Quality ≥ ${query.minScore}` : ""}
+        {query.min_score > 0 ? ` · Quality ≥ ${query.min_score}` : ""}
       </p>
-      <div className="max-h-[660px] overflow-auto border-y border-border">
+      <div className="hidden max-h-[660px] overflow-auto border-y border-border md:block">
         <table className="w-full whitespace-nowrap text-sm">
-          <caption className="sr-only">Candidate results for snapshot {status.snapshotId}</caption>
+          <caption className="sr-only">
+            Candidate results for run {run.run_id}, snapshot {run.provenance.snapshot_id}
+          </caption>
           <thead className="sticky top-0 z-20 bg-muted text-xs">
             <tr>
               <th
                 className={cn("sticky left-0 z-20 min-w-44 bg-muted text-left", cell)}
                 aria-sort={
-                  query.sort === "ticker"
-                    ? query.dir === "asc"
+                  query.sort_by === "ticker"
+                    ? query.sort_order === "asc"
                       ? "ascending"
                       : "descending"
                     : "none"
@@ -410,35 +381,40 @@ function Index(): ReactElement {
                     sortColumn("ticker");
                   }}
                 >
-                  Ticker {query.sort === "ticker" ? (query.dir === "asc" ? "↑" : "↓") : "↕"}
+                  Ticker {query.sort_by === "ticker" ? (query.sort_order === "asc" ? "↑" : "↓") : "↕"}
                 </Button>
               </th>
               <th className={cn("text-left", cell)}>Status</th>
-              {shown.map((c) => (
+              {shown.map((column) => (
                 <th
-                  key={c.key}
-                  className={cn(c.sort === undefined ? "text-left" : "text-right", cell)}
+                  key={column.key}
+                  className={cn(column.numeric === true ? "text-right" : "text-left", cell)}
                   aria-sort={
-                    query.sort === c.sort
-                      ? query.dir === "asc"
+                    column.sort !== undefined && query.sort_by === column.sort
+                      ? query.sort_order === "asc"
                         ? "ascending"
                         : "descending"
                       : "none"
                   }
                 >
-                  {c.sort === undefined ? (
-                    c.label
+                  {column.sort === undefined ? (
+                    column.label
                   ) : (
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => {
-                        if (c.sort !== undefined) {
-                          sortColumn(c.sort);
+                        if (column.sort !== undefined) {
+                          sortColumn(column.sort);
                         }
                       }}
                     >
-                      {c.label} {query.sort === c.sort ? (query.dir === "asc" ? "↑" : "↓") : "↕"}
+                      {column.label}{" "}
+                      {query.sort_by === column.sort
+                        ? query.sort_order === "asc"
+                          ? "↑"
+                          : "↓"
+                        : "↕"}
                     </Button>
                   )}
                 </th>
@@ -446,9 +422,9 @@ function Index(): ReactElement {
             </tr>
           </thead>
           <tbody>
-            {page.items.map((c) => (
+            {result.items.map((item) => (
               <tr
-                key={c.info.ticker}
+                key={item.candidate_id}
                 className="group border-b border-border/60 hover:bg-accent focus-within:bg-accent"
               >
                 <th
@@ -459,45 +435,36 @@ function Index(): ReactElement {
                   )}
                 >
                   <Link
-                    to="/stock/$ticker"
-                    params={{ ticker: c.info.ticker }}
-                    search={view}
+                    to="/candidate/$candidateId"
+                    params={{ candidateId: item.candidate_id }}
+                    search={{ ...view, run_id: run.run_id }}
                     className="font-semibold text-primary"
                   >
-                    {c.info.ticker}
+                    {item.ticker}
                   </Link>
-                  <div
-                    className="max-w-48 truncate text-xs text-muted-foreground"
-                    title={c.info.name}
-                  >
-                    {c.info.name}
+                  <div className="max-w-48 truncate text-xs text-muted-foreground" title={item.name}>
+                    {item.name}
                   </div>
                 </th>
                 <td className={cell}>
-                  <StateBadge state={c.analysis.state} />
+                  <StateBadge state={item.state} />
                 </td>
-                {shown.map((col) => (
+                {shown.map((column) => (
                   <td
-                    key={col.key}
-                    className={cn(
-                      col.sort !== undefined ||
-                        !["exchange", "sector", "industry"].includes(col.key)
-                        ? "text-right"
-                        : "text-left",
-                      cell,
-                    )}
+                    key={column.key}
+                    className={cn(column.numeric === true ? "text-right" : "text-left", cell)}
                     title={
-                      col.key === "dollarVolume"
-                        ? formatExactDollars(c.avgDollarVolume20d)
+                      column.key === "dollarVolume"
+                        ? formatExactDollars(item.dollar_volume_20d)
                         : undefined
                     }
                   >
-                    {col.value(c)}
+                    {column.value(item)}
                   </td>
                 ))}
               </tr>
             ))}
-            {page.items.length === 0 && (
+            {result.items.length === 0 && (
               <tr>
                 <td className="py-14 text-center text-muted-foreground" colSpan={shown.length + 2}>
                   No candidates match these filters. Clear filters to view the universe.
@@ -507,17 +474,56 @@ function Index(): ReactElement {
           </tbody>
         </table>
       </div>
+      <div className="space-y-3 md:hidden">
+        {result.items.map((item) => (
+          <article key={item.candidate_id} className="border-y border-border py-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <Link
+                  to="/candidate/$candidateId"
+                  params={{ candidateId: item.candidate_id }}
+                  search={{ ...view, run_id: run.run_id }}
+                  className="font-semibold text-primary"
+                >
+                  {item.ticker}
+                </Link>
+                <p className="text-sm">{item.name}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{item.exchange}</p>
+              </div>
+              <StateBadge state={item.state} />
+            </div>
+            <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+              {OVERVIEW.slice(1).map((column) => (
+                <div key={column.key}>
+                  <dt className="text-xs text-muted-foreground">{column.label}</dt>
+                  <dd className="mt-0.5">{column.value(item)}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        ))}
+        {result.items.length === 0 && (
+          <p className="py-12 text-center text-sm text-muted-foreground">
+            No candidates match these filters.
+          </p>
+        )}
+      </div>
       <footer className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
-        <span>
-          Page {page.page} of {page.pageCount} · 10 rows per page
-        </span>
+        <span>{result.page.limit} rows per page · cursor pagination</span>
         <div className="flex gap-2">
           <Button
             variant="outline"
             size="sm"
-            disabled={page.page <= 1}
+            disabled={cursorStack.length === 0}
             onClick={() => {
-              void navigate({ search: (prev) => ({ ...prev, page: page.page - 1 }) });
+              const target = cursorStack.at(-1) ?? "";
+              void navigate({
+                search: (previous) => ({
+                  ...previous,
+                  cursor: target === "" ? undefined : target,
+                  cursor_stack: cursorStack.slice(0, -1),
+                }),
+              });
             }}
           >
             ← Previous
@@ -525,19 +531,30 @@ function Index(): ReactElement {
           <Button
             variant="outline"
             size="sm"
-            disabled={page.page >= page.pageCount}
+            disabled={!result.page.has_more || result.page.next_cursor === null}
             onClick={() => {
-              void navigate({ search: (prev) => ({ ...prev, page: page.page + 1 }) });
+              if (result.page.next_cursor !== null) {
+                void navigate({
+                  search: (previous) => ({
+                    ...previous,
+                    cursor: result.page.next_cursor ?? undefined,
+                    cursor_stack: [...cursorStack, view.cursor ?? ""],
+                  }),
+                });
+              }
             }}
           >
             Next →
           </Button>
         </div>
       </footer>
-      <p className="mt-5 border-t border-border pt-3 text-xs text-warning">
-        ⚠ Synthetic prices and fictional companies. Not point-in-time. Snapshot {status.snapshotId}{" "}
-        · {status.adjustmentMode}.
-      </p>
+      <div className="mt-5 border-t border-border pt-3">
+        <ProvenanceBadges provenance={run.provenance} />
+        <p className="mt-2 text-xs text-muted-foreground">
+          Snapshot {run.provenance.snapshot_id} · {run.provenance.adjustment_mode} · Data through{" "}
+          {run.provenance.data_through}
+        </p>
+      </div>
     </main>
   );
 }

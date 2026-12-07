@@ -1,0 +1,65 @@
+{
+  "run_id": "run_synthetic_20261204",
+  "job_id": "job_synthetic_20261204",
+  "status": "succeeded",
+  "as_of_date": "2026-12-04",
+  "data_through": "2026-12-04",
+  "created_at": "2026-12-05T02:00:00Z",
+  "provenance": {
+    "snapshot_id": "syn-2026-12-04",
+    "provider_id": "static-fixtures",
+    "rule_version": "adr-016-fixture-v1",
+    "algorithm_commit": "fixture000",
+    "as_of_date": "2026-12-04",
+    "data_through": "2026-12-04",
+    "adjustment_mode": "split_adjusted",
+    "data_kind": "synthetic",
+    "synthetic": true,
+    "pit": {
+      "labels": [
+        "SURVIVORSHIP_BIASED",
+        "GICS_HISTORICAL_UNAVAILABLE"
+      ],
+      "limitations": [
+        "Current universe only",
+        "Historical GICS mappings are unavailable"
+      ]
+    }
+  },
+  "counts_by_state": {
+    "pre_breakout": 3,
+    "breakout_watch": 2,
+    "confirmed_breakout": 1,
+    "not_candidate": 2
+  },
+  "evaluated": 8,
+  "facets": {
+    "sectors": [
+      {
+        "key": "information_technology",
+        "label": "Information Technology",
+        "count": 3
+      },
+      {
+        "key": "industrials",
+        "label": "Industrials",
+        "count": 2
+      },
+      {
+        "key": "health_care",
+        "label": "Health Care",
+        "count": 1
+      },
+      {
+        "key": "energy",
+        "label": "Energy",
+        "count": 1
+      },
+      {
+        "key": "consumer_cyclical",
+        "label": "Consumer Cyclical",
+        "count": 1
+      }
+    ]
+  }
+}

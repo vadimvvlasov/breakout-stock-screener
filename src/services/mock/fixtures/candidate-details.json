@@ -1,0 +1,2040 @@
+{
+  "cand_nvlx": {
+    "candidate_id": "cand_nvlx",
+    "instrument_id": "NVLX",
+    "ticker": "NVLX",
+    "name": "Novalux Systems",
+    "exchange": "NASDAQ",
+    "sector": "Information Technology",
+    "industry": "Semiconductors",
+    "state": "pre_breakout",
+    "mandatory_passed": true,
+    "failed_check_ids": [],
+    "score_total": 79.2,
+    "close": 150.57,
+    "close_date": "2026-12-04",
+    "dollar_volume_20d": 31000000000,
+    "base_weeks": 21,
+    "base_depth": 0.18,
+    "resistance": 158.2,
+    "distance_to_resistance": 0.048,
+    "position": 0.86,
+    "checks": [
+      {
+        "id": "price_liquidity",
+        "name": "Price and liquidity",
+        "status": "passed",
+        "reason": "Close and 20-day average dollar volume pass the liquidity thresholds."
+      },
+      {
+        "id": "prior_impulse",
+        "name": "Prior impulse",
+        "status": "passed",
+        "reason": "Prior impulse gain is at least 30% before the base."
+      },
+      {
+        "id": "base_window",
+        "name": "Base window",
+        "status": "passed",
+        "reason": "Base duration and depth are within the allowed window."
+      },
+      {
+        "id": "resistance",
+        "name": "Resistance",
+        "status": "passed",
+        "reason": "At least 2 resistance touches are within 1 ATR."
+      },
+      {
+        "id": "rising_lows",
+        "name": "Rising lows",
+        "status": "passed",
+        "reason": "At least 3 swing lows, 60% rising, with a non-negative slope."
+      },
+      {
+        "id": "price_position",
+        "name": "Price position",
+        "status": "passed",
+        "reason": "Price is in the upper quarter of the base range."
+      },
+      {
+        "id": "outperformance",
+        "name": "Outperformance",
+        "status": "passed",
+        "reason": "Stock beats SPY and sector over 6M and 12M."
+      },
+      {
+        "id": "rs_line",
+        "name": "RS line",
+        "status": "passed",
+        "reason": "RS distance and slope pass for SPY and sector."
+      },
+      {
+        "id": "correction_resilience",
+        "name": "Correction resilience",
+        "status": "not_applicable",
+        "reason": "No testable correction during the base window."
+      }
+    ],
+    "score": {
+      "total": 79.2,
+      "industry_absent": true,
+      "groups": [
+        {
+          "key": "relative_strength",
+          "label": "Relative strength",
+          "nominal_weight": 30,
+          "effective_weight": 31.58,
+          "points": 25.26,
+          "status": "scored"
+        },
+        {
+          "key": "base_structure",
+          "label": "Base structure",
+          "nominal_weight": 25,
+          "effective_weight": 26.32,
+          "points": 21.05,
+          "status": "scored"
+        },
+        {
+          "key": "price_position",
+          "label": "Price position",
+          "nominal_weight": 15,
+          "effective_weight": 15.79,
+          "points": 12.63,
+          "status": "scored"
+        },
+        {
+          "key": "volume_behaviour",
+          "label": "Volume behaviour",
+          "nominal_weight": 15,
+          "effective_weight": 15.79,
+          "points": 11.84,
+          "status": "scored"
+        },
+        {
+          "key": "volatility_pullback",
+          "label": "Volatility & pullback",
+          "nominal_weight": 10,
+          "effective_weight": 10.53,
+          "points": 8.42,
+          "status": "scored"
+        },
+        {
+          "key": "resilience",
+          "label": "Resilience in corrections",
+          "nominal_weight": 5,
+          "effective_weight": 0,
+          "points": 0,
+          "status": "redistributed"
+        }
+      ]
+    },
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "weeks": 21,
+      "depth": 0.18,
+      "resistance": 158.2,
+      "resistance_touches": 3,
+      "lowest_low": 129.7,
+      "frozen": false
+    },
+    "rising_lows": {
+      "n_lows": 4,
+      "positive_share": 0.75,
+      "slope_atr": 0.12
+    },
+    "price_position": {
+      "position": 0.86,
+      "distance_to_resistance": 0.048,
+      "near_resistance": true,
+      "above_resistance": false
+    },
+    "volatility": {
+      "atr_pct_first_third": 0.061,
+      "atr_pct_last_third": 0.044,
+      "ratio": 0.72,
+      "contracted": true
+    },
+    "pullbacks": {
+      "n_pullbacks": 3,
+      "decreasing_share": 1.0,
+      "depths": [
+        0.14,
+        0.09,
+        0.05
+      ]
+    },
+    "volume": {
+      "up_down_ratio": 1.4,
+      "declining_share": 0.67,
+      "mean_pullback_rel": 0.85,
+      "both_confirmed": true
+    },
+    "relative_strength": [
+      {
+        "role": "spy",
+        "ticker": "SPY",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "sector",
+        "ticker": "XLK",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "industry",
+        "ticker": null,
+        "status": "unavailable",
+        "mandatory": false,
+        "return_6m": null,
+        "return_12m": null,
+        "margin_6m": null,
+        "margin_12m": null,
+        "rs_distance_from_high": null,
+        "rs_slope": null,
+        "passed": null
+      }
+    ],
+    "corrections": {
+      "testable": false,
+      "passed": null,
+      "benchmarks": []
+    },
+    "provenance": {
+      "snapshot_id": "syn-2026-12-04",
+      "provider_id": "static-fixtures",
+      "rule_version": "adr-016-fixture-v1",
+      "algorithm_commit": "fixture000",
+      "as_of_date": "2026-12-04",
+      "data_through": "2026-12-04",
+      "adjustment_mode": "split_adjusted",
+      "data_kind": "synthetic",
+      "synthetic": true,
+      "pit": {
+        "labels": [
+          "SURVIVORSHIP_BIASED",
+          "GICS_HISTORICAL_UNAVAILABLE"
+        ],
+        "limitations": [
+          "Current universe only",
+          "Historical GICS mappings are unavailable"
+        ]
+      }
+    }
+  },
+  "cand_alpn": {
+    "candidate_id": "cand_alpn",
+    "instrument_id": "ALPN",
+    "ticker": "ALPN",
+    "name": "Alpen Ridge Software",
+    "exchange": "NASDAQ",
+    "sector": "Information Technology",
+    "industry": "Application Software",
+    "state": "pre_breakout",
+    "mandatory_passed": true,
+    "failed_check_ids": [],
+    "score_total": 74.6,
+    "close": 84.2,
+    "close_date": "2026-12-04",
+    "dollar_volume_20d": 840000000,
+    "base_weeks": 18,
+    "base_depth": 0.16,
+    "resistance": 88.0,
+    "distance_to_resistance": 0.0433,
+    "position": 0.82,
+    "checks": [
+      {
+        "id": "price_liquidity",
+        "name": "Price and liquidity",
+        "status": "passed",
+        "reason": "Close and 20-day average dollar volume pass the liquidity thresholds."
+      },
+      {
+        "id": "prior_impulse",
+        "name": "Prior impulse",
+        "status": "passed",
+        "reason": "Prior impulse gain is at least 30% before the base."
+      },
+      {
+        "id": "base_window",
+        "name": "Base window",
+        "status": "passed",
+        "reason": "Base duration and depth are within the allowed window."
+      },
+      {
+        "id": "resistance",
+        "name": "Resistance",
+        "status": "passed",
+        "reason": "At least 2 resistance touches are within 1 ATR."
+      },
+      {
+        "id": "rising_lows",
+        "name": "Rising lows",
+        "status": "passed",
+        "reason": "At least 3 swing lows, 60% rising, with a non-negative slope."
+      },
+      {
+        "id": "price_position",
+        "name": "Price position",
+        "status": "passed",
+        "reason": "Price is in the upper quarter of the base range."
+      },
+      {
+        "id": "outperformance",
+        "name": "Outperformance",
+        "status": "passed",
+        "reason": "Stock beats SPY and sector over 6M and 12M."
+      },
+      {
+        "id": "rs_line",
+        "name": "RS line",
+        "status": "passed",
+        "reason": "RS distance and slope pass for SPY and sector."
+      },
+      {
+        "id": "correction_resilience",
+        "name": "Correction resilience",
+        "status": "passed",
+        "reason": "Stock passed the applicable correction resilience test."
+      }
+    ],
+    "score": {
+      "total": 74.6,
+      "industry_absent": false,
+      "groups": [
+        {
+          "key": "relative_strength",
+          "label": "Relative strength",
+          "nominal_weight": 30,
+          "effective_weight": 30,
+          "points": 22.4,
+          "status": "scored"
+        },
+        {
+          "key": "base_structure",
+          "label": "Base structure",
+          "nominal_weight": 25,
+          "effective_weight": 25,
+          "points": 19.5,
+          "status": "scored"
+        },
+        {
+          "key": "price_position",
+          "label": "Price position",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 11.2,
+          "status": "scored"
+        },
+        {
+          "key": "volume_behaviour",
+          "label": "Volume behaviour",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 10.5,
+          "status": "scored"
+        },
+        {
+          "key": "volatility_pullback",
+          "label": "Volatility & pullback",
+          "nominal_weight": 10,
+          "effective_weight": 10,
+          "points": 7.0,
+          "status": "scored"
+        },
+        {
+          "key": "resilience",
+          "label": "Resilience in corrections",
+          "nominal_weight": 5,
+          "effective_weight": 5,
+          "points": 4.0,
+          "status": "scored"
+        }
+      ]
+    },
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "weeks": 18,
+      "depth": 0.16,
+      "resistance": 88.0,
+      "resistance_touches": 3,
+      "lowest_low": 72.1,
+      "frozen": false
+    },
+    "rising_lows": {
+      "n_lows": 4,
+      "positive_share": 0.75,
+      "slope_atr": 0.12
+    },
+    "price_position": {
+      "position": 0.82,
+      "distance_to_resistance": 0.0433,
+      "near_resistance": true,
+      "above_resistance": false
+    },
+    "volatility": {
+      "atr_pct_first_third": 0.061,
+      "atr_pct_last_third": 0.044,
+      "ratio": 0.72,
+      "contracted": true
+    },
+    "pullbacks": {
+      "n_pullbacks": 3,
+      "decreasing_share": 1.0,
+      "depths": [
+        0.14,
+        0.09,
+        0.05
+      ]
+    },
+    "volume": {
+      "up_down_ratio": 1.4,
+      "declining_share": 0.67,
+      "mean_pullback_rel": 0.85,
+      "both_confirmed": true
+    },
+    "relative_strength": [
+      {
+        "role": "spy",
+        "ticker": "SPY",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "sector",
+        "ticker": "XLK",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "industry",
+        "ticker": "IGV",
+        "status": "ok",
+        "mandatory": false,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      }
+    ],
+    "corrections": {
+      "testable": true,
+      "passed": true,
+      "benchmarks": [
+        {
+          "role": "spy",
+          "ticker": "SPY",
+          "status": "tested",
+          "corrections": [
+            {
+              "peak_date": "2026-03-06",
+              "trough_date": "2026-04-10",
+              "status": "tested",
+              "benchmark_drawdown": 0.11,
+              "stock_drawdown": 0.07,
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    "provenance": {
+      "snapshot_id": "syn-2026-12-04",
+      "provider_id": "static-fixtures",
+      "rule_version": "adr-016-fixture-v1",
+      "algorithm_commit": "fixture000",
+      "as_of_date": "2026-12-04",
+      "data_through": "2026-12-04",
+      "adjustment_mode": "split_adjusted",
+      "data_kind": "synthetic",
+      "synthetic": true,
+      "pit": {
+        "labels": [
+          "SURVIVORSHIP_BIASED",
+          "GICS_HISTORICAL_UNAVAILABLE"
+        ],
+        "limitations": [
+          "Current universe only",
+          "Historical GICS mappings are unavailable"
+        ]
+      }
+    }
+  },
+  "cand_mtrc": {
+    "candidate_id": "cand_mtrc",
+    "instrument_id": "MTRC",
+    "ticker": "MTRC",
+    "name": "Metricor Health",
+    "exchange": "NYSE",
+    "sector": "Health Care",
+    "industry": "Medical Devices",
+    "state": "pre_breakout",
+    "mandatory_passed": true,
+    "failed_check_ids": [],
+    "score_total": 68.9,
+    "close": 42.16,
+    "close_date": "2026-12-04",
+    "dollar_volume_20d": 425000000,
+    "base_weeks": 26,
+    "base_depth": 0.21,
+    "resistance": 46.8,
+    "distance_to_resistance": 0.0991,
+    "position": 0.78,
+    "checks": [
+      {
+        "id": "price_liquidity",
+        "name": "Price and liquidity",
+        "status": "passed",
+        "reason": "Close and 20-day average dollar volume pass the liquidity thresholds."
+      },
+      {
+        "id": "prior_impulse",
+        "name": "Prior impulse",
+        "status": "passed",
+        "reason": "Prior impulse gain is at least 30% before the base."
+      },
+      {
+        "id": "base_window",
+        "name": "Base window",
+        "status": "passed",
+        "reason": "Base duration and depth are within the allowed window."
+      },
+      {
+        "id": "resistance",
+        "name": "Resistance",
+        "status": "passed",
+        "reason": "At least 2 resistance touches are within 1 ATR."
+      },
+      {
+        "id": "rising_lows",
+        "name": "Rising lows",
+        "status": "passed",
+        "reason": "At least 3 swing lows, 60% rising, with a non-negative slope."
+      },
+      {
+        "id": "price_position",
+        "name": "Price position",
+        "status": "passed",
+        "reason": "Price is in the upper quarter of the base range."
+      },
+      {
+        "id": "outperformance",
+        "name": "Outperformance",
+        "status": "passed",
+        "reason": "Stock beats SPY and sector over 6M and 12M."
+      },
+      {
+        "id": "rs_line",
+        "name": "RS line",
+        "status": "passed",
+        "reason": "RS distance and slope pass for SPY and sector."
+      },
+      {
+        "id": "correction_resilience",
+        "name": "Correction resilience",
+        "status": "passed",
+        "reason": "Stock passed the applicable correction resilience test."
+      }
+    ],
+    "score": {
+      "total": 68.9,
+      "industry_absent": false,
+      "groups": [
+        {
+          "key": "relative_strength",
+          "label": "Relative strength",
+          "nominal_weight": 30,
+          "effective_weight": 30,
+          "points": 20.1,
+          "status": "scored"
+        },
+        {
+          "key": "base_structure",
+          "label": "Base structure",
+          "nominal_weight": 25,
+          "effective_weight": 25,
+          "points": 17.2,
+          "status": "scored"
+        },
+        {
+          "key": "price_position",
+          "label": "Price position",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 9.4,
+          "status": "scored"
+        },
+        {
+          "key": "volume_behaviour",
+          "label": "Volume behaviour",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 10.8,
+          "status": "scored"
+        },
+        {
+          "key": "volatility_pullback",
+          "label": "Volatility & pullback",
+          "nominal_weight": 10,
+          "effective_weight": 10,
+          "points": 7.4,
+          "status": "scored"
+        },
+        {
+          "key": "resilience",
+          "label": "Resilience in corrections",
+          "nominal_weight": 5,
+          "effective_weight": 5,
+          "points": 4.0,
+          "status": "scored"
+        }
+      ]
+    },
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "weeks": 26,
+      "depth": 0.21,
+      "resistance": 46.8,
+      "resistance_touches": 3,
+      "lowest_low": 35.4,
+      "frozen": false
+    },
+    "rising_lows": {
+      "n_lows": 4,
+      "positive_share": 0.75,
+      "slope_atr": 0.12
+    },
+    "price_position": {
+      "position": 0.78,
+      "distance_to_resistance": 0.0991,
+      "near_resistance": true,
+      "above_resistance": false
+    },
+    "volatility": {
+      "atr_pct_first_third": 0.061,
+      "atr_pct_last_third": 0.044,
+      "ratio": 0.72,
+      "contracted": true
+    },
+    "pullbacks": {
+      "n_pullbacks": 3,
+      "decreasing_share": 1.0,
+      "depths": [
+        0.14,
+        0.09,
+        0.05
+      ]
+    },
+    "volume": {
+      "up_down_ratio": 1.4,
+      "declining_share": 0.67,
+      "mean_pullback_rel": 0.85,
+      "both_confirmed": true
+    },
+    "relative_strength": [
+      {
+        "role": "spy",
+        "ticker": "SPY",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "sector",
+        "ticker": "XLV",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "industry",
+        "ticker": "IHI",
+        "status": "ok",
+        "mandatory": false,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      }
+    ],
+    "corrections": {
+      "testable": true,
+      "passed": true,
+      "benchmarks": [
+        {
+          "role": "spy",
+          "ticker": "SPY",
+          "status": "tested",
+          "corrections": [
+            {
+              "peak_date": "2026-03-06",
+              "trough_date": "2026-04-10",
+              "status": "tested",
+              "benchmark_drawdown": 0.11,
+              "stock_drawdown": 0.07,
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    "provenance": {
+      "snapshot_id": "syn-2026-12-04",
+      "provider_id": "static-fixtures",
+      "rule_version": "adr-016-fixture-v1",
+      "algorithm_commit": "fixture000",
+      "as_of_date": "2026-12-04",
+      "data_through": "2026-12-04",
+      "adjustment_mode": "split_adjusted",
+      "data_kind": "synthetic",
+      "synthetic": true,
+      "pit": {
+        "labels": [
+          "SURVIVORSHIP_BIASED",
+          "GICS_HISTORICAL_UNAVAILABLE"
+        ],
+        "limitations": [
+          "Current universe only",
+          "Historical GICS mappings are unavailable"
+        ]
+      }
+    }
+  },
+  "cand_brkw": {
+    "candidate_id": "cand_brkw",
+    "instrument_id": "BRKW",
+    "ticker": "BRKW",
+    "name": "Brookward Industries",
+    "exchange": "NYSE",
+    "sector": "Industrials",
+    "industry": "Electrical Equipment",
+    "state": "breakout_watch",
+    "mandatory_passed": true,
+    "failed_check_ids": [],
+    "score_total": 88.1,
+    "close": 103.4,
+    "close_date": "2026-12-04",
+    "dollar_volume_20d": 1250000000,
+    "base_weeks": 22,
+    "base_depth": 0.14,
+    "resistance": 102.2,
+    "distance_to_resistance": -0.0116,
+    "position": 1.02,
+    "checks": [
+      {
+        "id": "price_liquidity",
+        "name": "Price and liquidity",
+        "status": "passed",
+        "reason": "Close and 20-day average dollar volume pass the liquidity thresholds."
+      },
+      {
+        "id": "prior_impulse",
+        "name": "Prior impulse",
+        "status": "passed",
+        "reason": "Prior impulse gain is at least 30% before the base."
+      },
+      {
+        "id": "base_window",
+        "name": "Base window",
+        "status": "passed",
+        "reason": "Base duration and depth are within the allowed window."
+      },
+      {
+        "id": "resistance",
+        "name": "Resistance",
+        "status": "passed",
+        "reason": "At least 2 resistance touches are within 1 ATR."
+      },
+      {
+        "id": "rising_lows",
+        "name": "Rising lows",
+        "status": "passed",
+        "reason": "At least 3 swing lows, 60% rising, with a non-negative slope."
+      },
+      {
+        "id": "price_position",
+        "name": "Price position",
+        "status": "passed",
+        "reason": "Price is in the upper quarter of the base range."
+      },
+      {
+        "id": "outperformance",
+        "name": "Outperformance",
+        "status": "passed",
+        "reason": "Stock beats SPY and sector over 6M and 12M."
+      },
+      {
+        "id": "rs_line",
+        "name": "RS line",
+        "status": "passed",
+        "reason": "RS distance and slope pass for SPY and sector."
+      },
+      {
+        "id": "correction_resilience",
+        "name": "Correction resilience",
+        "status": "passed",
+        "reason": "Stock passed the applicable correction resilience test."
+      }
+    ],
+    "score": {
+      "total": 88.1,
+      "industry_absent": false,
+      "groups": [
+        {
+          "key": "relative_strength",
+          "label": "Relative strength",
+          "nominal_weight": 30,
+          "effective_weight": 30,
+          "points": 27.2,
+          "status": "scored"
+        },
+        {
+          "key": "base_structure",
+          "label": "Base structure",
+          "nominal_weight": 25,
+          "effective_weight": 25,
+          "points": 22.4,
+          "status": "scored"
+        },
+        {
+          "key": "price_position",
+          "label": "Price position",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 13.5,
+          "status": "scored"
+        },
+        {
+          "key": "volume_behaviour",
+          "label": "Volume behaviour",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 12.6,
+          "status": "scored"
+        },
+        {
+          "key": "volatility_pullback",
+          "label": "Volatility & pullback",
+          "nominal_weight": 10,
+          "effective_weight": 10,
+          "points": 8.4,
+          "status": "scored"
+        },
+        {
+          "key": "resilience",
+          "label": "Resilience in corrections",
+          "nominal_weight": 5,
+          "effective_weight": 5,
+          "points": 4.0,
+          "status": "scored"
+        }
+      ]
+    },
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "weeks": 22,
+      "depth": 0.14,
+      "resistance": 102.2,
+      "resistance_touches": 3,
+      "lowest_low": 82.5,
+      "frozen": false
+    },
+    "rising_lows": {
+      "n_lows": 4,
+      "positive_share": 0.75,
+      "slope_atr": 0.12
+    },
+    "price_position": {
+      "position": 1.02,
+      "distance_to_resistance": -0.0116,
+      "near_resistance": true,
+      "above_resistance": true
+    },
+    "volatility": {
+      "atr_pct_first_third": 0.061,
+      "atr_pct_last_third": 0.044,
+      "ratio": 0.72,
+      "contracted": true
+    },
+    "pullbacks": {
+      "n_pullbacks": 3,
+      "decreasing_share": 1.0,
+      "depths": [
+        0.14,
+        0.09,
+        0.05
+      ]
+    },
+    "volume": {
+      "up_down_ratio": 1.4,
+      "declining_share": 0.67,
+      "mean_pullback_rel": 0.85,
+      "both_confirmed": true
+    },
+    "relative_strength": [
+      {
+        "role": "spy",
+        "ticker": "SPY",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "sector",
+        "ticker": "XLI",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "industry",
+        "ticker": "VIS",
+        "status": "ok",
+        "mandatory": false,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      }
+    ],
+    "corrections": {
+      "testable": true,
+      "passed": true,
+      "benchmarks": [
+        {
+          "role": "spy",
+          "ticker": "SPY",
+          "status": "tested",
+          "corrections": [
+            {
+              "peak_date": "2026-03-06",
+              "trough_date": "2026-04-10",
+              "status": "tested",
+              "benchmark_drawdown": 0.11,
+              "stock_drawdown": 0.07,
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    "provenance": {
+      "snapshot_id": "syn-2026-12-04",
+      "provider_id": "static-fixtures",
+      "rule_version": "adr-016-fixture-v1",
+      "algorithm_commit": "fixture000",
+      "as_of_date": "2026-12-04",
+      "data_through": "2026-12-04",
+      "adjustment_mode": "split_adjusted",
+      "data_kind": "synthetic",
+      "synthetic": true,
+      "pit": {
+        "labels": [
+          "SURVIVORSHIP_BIASED",
+          "GICS_HISTORICAL_UNAVAILABLE"
+        ],
+        "limitations": [
+          "Current universe only",
+          "Historical GICS mappings are unavailable"
+        ]
+      }
+    }
+  },
+  "cand_slnt": {
+    "candidate_id": "cand_slnt",
+    "instrument_id": "SLNT",
+    "ticker": "SLNT",
+    "name": "Solent Cloud",
+    "exchange": "NASDAQ",
+    "sector": "Information Technology",
+    "industry": "Internet Services",
+    "state": "breakout_watch",
+    "mandatory_passed": true,
+    "failed_check_ids": [],
+    "score_total": 81.7,
+    "close": 212.8,
+    "close_date": "2026-12-04",
+    "dollar_volume_20d": 2200000000,
+    "base_weeks": 16,
+    "base_depth": 0.19,
+    "resistance": 208.4,
+    "distance_to_resistance": -0.0207,
+    "position": 1.01,
+    "checks": [
+      {
+        "id": "price_liquidity",
+        "name": "Price and liquidity",
+        "status": "passed",
+        "reason": "Close and 20-day average dollar volume pass the liquidity thresholds."
+      },
+      {
+        "id": "prior_impulse",
+        "name": "Prior impulse",
+        "status": "passed",
+        "reason": "Prior impulse gain is at least 30% before the base."
+      },
+      {
+        "id": "base_window",
+        "name": "Base window",
+        "status": "passed",
+        "reason": "Base duration and depth are within the allowed window."
+      },
+      {
+        "id": "resistance",
+        "name": "Resistance",
+        "status": "passed",
+        "reason": "At least 2 resistance touches are within 1 ATR."
+      },
+      {
+        "id": "rising_lows",
+        "name": "Rising lows",
+        "status": "passed",
+        "reason": "At least 3 swing lows, 60% rising, with a non-negative slope."
+      },
+      {
+        "id": "price_position",
+        "name": "Price position",
+        "status": "passed",
+        "reason": "Price is in the upper quarter of the base range."
+      },
+      {
+        "id": "outperformance",
+        "name": "Outperformance",
+        "status": "passed",
+        "reason": "Stock beats SPY and sector over 6M and 12M."
+      },
+      {
+        "id": "rs_line",
+        "name": "RS line",
+        "status": "passed",
+        "reason": "RS distance and slope pass for SPY and sector."
+      },
+      {
+        "id": "correction_resilience",
+        "name": "Correction resilience",
+        "status": "passed",
+        "reason": "Stock passed the applicable correction resilience test."
+      }
+    ],
+    "score": {
+      "total": 81.7,
+      "industry_absent": false,
+      "groups": [
+        {
+          "key": "relative_strength",
+          "label": "Relative strength",
+          "nominal_weight": 30,
+          "effective_weight": 30,
+          "points": 25.3,
+          "status": "scored"
+        },
+        {
+          "key": "base_structure",
+          "label": "Base structure",
+          "nominal_weight": 25,
+          "effective_weight": 25,
+          "points": 21.1,
+          "status": "scored"
+        },
+        {
+          "key": "price_position",
+          "label": "Price position",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 12.8,
+          "status": "scored"
+        },
+        {
+          "key": "volume_behaviour",
+          "label": "Volume behaviour",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 11.2,
+          "status": "scored"
+        },
+        {
+          "key": "volatility_pullback",
+          "label": "Volatility & pullback",
+          "nominal_weight": 10,
+          "effective_weight": 10,
+          "points": 7.3,
+          "status": "scored"
+        },
+        {
+          "key": "resilience",
+          "label": "Resilience in corrections",
+          "nominal_weight": 5,
+          "effective_weight": 5,
+          "points": 4.0,
+          "status": "scored"
+        }
+      ]
+    },
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "weeks": 16,
+      "depth": 0.19,
+      "resistance": 208.4,
+      "resistance_touches": 3,
+      "lowest_low": 166.2,
+      "frozen": false
+    },
+    "rising_lows": {
+      "n_lows": 4,
+      "positive_share": 0.75,
+      "slope_atr": 0.12
+    },
+    "price_position": {
+      "position": 1.01,
+      "distance_to_resistance": -0.0207,
+      "near_resistance": true,
+      "above_resistance": true
+    },
+    "volatility": {
+      "atr_pct_first_third": 0.061,
+      "atr_pct_last_third": 0.044,
+      "ratio": 0.72,
+      "contracted": true
+    },
+    "pullbacks": {
+      "n_pullbacks": 3,
+      "decreasing_share": 1.0,
+      "depths": [
+        0.14,
+        0.09,
+        0.05
+      ]
+    },
+    "volume": {
+      "up_down_ratio": 1.4,
+      "declining_share": 0.67,
+      "mean_pullback_rel": 0.85,
+      "both_confirmed": true
+    },
+    "relative_strength": [
+      {
+        "role": "spy",
+        "ticker": "SPY",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "sector",
+        "ticker": "XLK",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "industry",
+        "ticker": "FDN",
+        "status": "ok",
+        "mandatory": false,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      }
+    ],
+    "corrections": {
+      "testable": true,
+      "passed": true,
+      "benchmarks": [
+        {
+          "role": "spy",
+          "ticker": "SPY",
+          "status": "tested",
+          "corrections": [
+            {
+              "peak_date": "2026-03-06",
+              "trough_date": "2026-04-10",
+              "status": "tested",
+              "benchmark_drawdown": 0.11,
+              "stock_drawdown": 0.07,
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    "provenance": {
+      "snapshot_id": "syn-2026-12-04",
+      "provider_id": "static-fixtures",
+      "rule_version": "adr-016-fixture-v1",
+      "algorithm_commit": "fixture000",
+      "as_of_date": "2026-12-04",
+      "data_through": "2026-12-04",
+      "adjustment_mode": "split_adjusted",
+      "data_kind": "synthetic",
+      "synthetic": true,
+      "pit": {
+        "labels": [
+          "SURVIVORSHIP_BIASED",
+          "GICS_HISTORICAL_UNAVAILABLE"
+        ],
+        "limitations": [
+          "Current universe only",
+          "Historical GICS mappings are unavailable"
+        ]
+      }
+    }
+  },
+  "cand_cfmx": {
+    "candidate_id": "cand_cfmx",
+    "instrument_id": "CFMX",
+    "ticker": "CFMX",
+    "name": "Confirmax Energy",
+    "exchange": "NYSE",
+    "sector": "Energy",
+    "industry": "Oil Services",
+    "state": "confirmed_breakout",
+    "mandatory_passed": true,
+    "failed_check_ids": [],
+    "score_total": 91.3,
+    "close": 67.9,
+    "close_date": "2026-12-04",
+    "dollar_volume_20d": 960000000,
+    "base_weeks": 31,
+    "base_depth": 0.22,
+    "resistance": 64.1,
+    "distance_to_resistance": -0.0562,
+    "position": 1.04,
+    "checks": [
+      {
+        "id": "price_liquidity",
+        "name": "Price and liquidity",
+        "status": "passed",
+        "reason": "Close and 20-day average dollar volume pass the liquidity thresholds."
+      },
+      {
+        "id": "prior_impulse",
+        "name": "Prior impulse",
+        "status": "passed",
+        "reason": "Prior impulse gain is at least 30% before the base."
+      },
+      {
+        "id": "base_window",
+        "name": "Base window",
+        "status": "passed",
+        "reason": "Base duration and depth are within the allowed window."
+      },
+      {
+        "id": "resistance",
+        "name": "Resistance",
+        "status": "passed",
+        "reason": "At least 2 resistance touches are within 1 ATR."
+      },
+      {
+        "id": "rising_lows",
+        "name": "Rising lows",
+        "status": "passed",
+        "reason": "At least 3 swing lows, 60% rising, with a non-negative slope."
+      },
+      {
+        "id": "price_position",
+        "name": "Price position",
+        "status": "passed",
+        "reason": "Price is in the upper quarter of the base range."
+      },
+      {
+        "id": "outperformance",
+        "name": "Outperformance",
+        "status": "passed",
+        "reason": "Stock beats SPY and sector over 6M and 12M."
+      },
+      {
+        "id": "rs_line",
+        "name": "RS line",
+        "status": "passed",
+        "reason": "RS distance and slope pass for SPY and sector."
+      },
+      {
+        "id": "correction_resilience",
+        "name": "Correction resilience",
+        "status": "passed",
+        "reason": "Stock passed the applicable correction resilience test."
+      }
+    ],
+    "score": {
+      "total": 91.3,
+      "industry_absent": false,
+      "groups": [
+        {
+          "key": "relative_strength",
+          "label": "Relative strength",
+          "nominal_weight": 30,
+          "effective_weight": 30,
+          "points": 28.4,
+          "status": "scored"
+        },
+        {
+          "key": "base_structure",
+          "label": "Base structure",
+          "nominal_weight": 25,
+          "effective_weight": 25,
+          "points": 23.5,
+          "status": "scored"
+        },
+        {
+          "key": "price_position",
+          "label": "Price position",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 14.1,
+          "status": "scored"
+        },
+        {
+          "key": "volume_behaviour",
+          "label": "Volume behaviour",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 13.4,
+          "status": "scored"
+        },
+        {
+          "key": "volatility_pullback",
+          "label": "Volatility & pullback",
+          "nominal_weight": 10,
+          "effective_weight": 10,
+          "points": 7.9,
+          "status": "scored"
+        },
+        {
+          "key": "resilience",
+          "label": "Resilience in corrections",
+          "nominal_weight": 5,
+          "effective_weight": 5,
+          "points": 4.0,
+          "status": "scored"
+        }
+      ]
+    },
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "weeks": 31,
+      "depth": 0.22,
+      "resistance": 64.1,
+      "resistance_touches": 3,
+      "lowest_low": 48.7,
+      "frozen": false
+    },
+    "rising_lows": {
+      "n_lows": 4,
+      "positive_share": 0.75,
+      "slope_atr": 0.12
+    },
+    "price_position": {
+      "position": 1.04,
+      "distance_to_resistance": -0.0562,
+      "near_resistance": true,
+      "above_resistance": true
+    },
+    "volatility": {
+      "atr_pct_first_third": 0.061,
+      "atr_pct_last_third": 0.044,
+      "ratio": 0.72,
+      "contracted": true
+    },
+    "pullbacks": {
+      "n_pullbacks": 3,
+      "decreasing_share": 1.0,
+      "depths": [
+        0.14,
+        0.09,
+        0.05
+      ]
+    },
+    "volume": {
+      "up_down_ratio": 1.4,
+      "declining_share": 0.67,
+      "mean_pullback_rel": 0.85,
+      "both_confirmed": true
+    },
+    "relative_strength": [
+      {
+        "role": "spy",
+        "ticker": "SPY",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "sector",
+        "ticker": "XLE",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "industry",
+        "ticker": "OIH",
+        "status": "ok",
+        "mandatory": false,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      }
+    ],
+    "corrections": {
+      "testable": true,
+      "passed": true,
+      "benchmarks": [
+        {
+          "role": "spy",
+          "ticker": "SPY",
+          "status": "tested",
+          "corrections": [
+            {
+              "peak_date": "2026-03-06",
+              "trough_date": "2026-04-10",
+              "status": "tested",
+              "benchmark_drawdown": 0.11,
+              "stock_drawdown": 0.07,
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    "provenance": {
+      "snapshot_id": "syn-2026-12-04",
+      "provider_id": "static-fixtures",
+      "rule_version": "adr-016-fixture-v1",
+      "algorithm_commit": "fixture000",
+      "as_of_date": "2026-12-04",
+      "data_through": "2026-12-04",
+      "adjustment_mode": "split_adjusted",
+      "data_kind": "synthetic",
+      "synthetic": true,
+      "pit": {
+        "labels": [
+          "SURVIVORSHIP_BIASED",
+          "GICS_HISTORICAL_UNAVAILABLE"
+        ],
+        "limitations": [
+          "Current universe only",
+          "Historical GICS mappings are unavailable"
+        ]
+      }
+    }
+  },
+  "cand_flmr": {
+    "candidate_id": "cand_flmr",
+    "instrument_id": "FLMR",
+    "ticker": "FLMR",
+    "name": "Failmore Consumer",
+    "exchange": "NASDAQ",
+    "sector": "Consumer Cyclical",
+    "industry": "Apparel",
+    "state": "not_candidate",
+    "mandatory_passed": false,
+    "failed_check_ids": [
+      "base_window",
+      "rising_lows",
+      "price_position"
+    ],
+    "score_total": 38.4,
+    "close": 12.4,
+    "close_date": "2026-12-04",
+    "dollar_volume_20d": 185000000,
+    "base_weeks": 12,
+    "base_depth": 0.31,
+    "resistance": 14.2,
+    "distance_to_resistance": 0.1268,
+    "position": 0.68,
+    "checks": [
+      {
+        "id": "price_liquidity",
+        "name": "Price and liquidity",
+        "status": "passed",
+        "reason": "Close and 20-day average dollar volume pass the liquidity thresholds."
+      },
+      {
+        "id": "prior_impulse",
+        "name": "Prior impulse",
+        "status": "passed",
+        "reason": "Prior impulse gain is at least 30% before the base."
+      },
+      {
+        "id": "base_window",
+        "name": "Base window",
+        "status": "failed",
+        "reason": "12 weeks and 31% depth (needs 13\u201352 weeks and <= 25%)"
+      },
+      {
+        "id": "resistance",
+        "name": "Resistance",
+        "status": "passed",
+        "reason": "At least 2 resistance touches are within 1 ATR."
+      },
+      {
+        "id": "rising_lows",
+        "name": "Rising lows",
+        "status": "failed",
+        "reason": "2 swing lows, 50% rising (needs >= 3 lows and >= 60%)"
+      },
+      {
+        "id": "price_position",
+        "name": "Price position",
+        "status": "failed",
+        "reason": "Position 68% of the base range (needs >= 75%)"
+      },
+      {
+        "id": "outperformance",
+        "name": "Outperformance",
+        "status": "passed",
+        "reason": "Stock beats SPY and sector over 6M and 12M."
+      },
+      {
+        "id": "rs_line",
+        "name": "RS line",
+        "status": "passed",
+        "reason": "RS distance and slope pass for SPY and sector."
+      },
+      {
+        "id": "correction_resilience",
+        "name": "Correction resilience",
+        "status": "passed",
+        "reason": "Stock passed the applicable correction resilience test."
+      }
+    ],
+    "score": {
+      "total": 38.4,
+      "industry_absent": false,
+      "groups": [
+        {
+          "key": "relative_strength",
+          "label": "Relative strength",
+          "nominal_weight": 30,
+          "effective_weight": 30,
+          "points": 10.2,
+          "status": "scored"
+        },
+        {
+          "key": "base_structure",
+          "label": "Base structure",
+          "nominal_weight": 25,
+          "effective_weight": 25,
+          "points": 7.1,
+          "status": "scored"
+        },
+        {
+          "key": "price_position",
+          "label": "Price position",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 4.3,
+          "status": "scored"
+        },
+        {
+          "key": "volume_behaviour",
+          "label": "Volume behaviour",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 6.2,
+          "status": "scored"
+        },
+        {
+          "key": "volatility_pullback",
+          "label": "Volatility & pullback",
+          "nominal_weight": 10,
+          "effective_weight": 10,
+          "points": 5.6,
+          "status": "scored"
+        },
+        {
+          "key": "resilience",
+          "label": "Resilience in corrections",
+          "nominal_weight": 5,
+          "effective_weight": 5,
+          "points": 5.0,
+          "status": "scored"
+        }
+      ]
+    },
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "weeks": 12,
+      "depth": 0.31,
+      "resistance": 14.2,
+      "resistance_touches": 3,
+      "lowest_low": 9.4,
+      "frozen": false
+    },
+    "rising_lows": {
+      "n_lows": 2,
+      "positive_share": 0.5,
+      "slope_atr": 0.12
+    },
+    "price_position": {
+      "position": 0.68,
+      "distance_to_resistance": 0.1268,
+      "near_resistance": false,
+      "above_resistance": false
+    },
+    "volatility": {
+      "atr_pct_first_third": 0.061,
+      "atr_pct_last_third": 0.044,
+      "ratio": 0.72,
+      "contracted": true
+    },
+    "pullbacks": {
+      "n_pullbacks": 3,
+      "decreasing_share": 1.0,
+      "depths": [
+        0.14,
+        0.09,
+        0.05
+      ]
+    },
+    "volume": {
+      "up_down_ratio": 1.4,
+      "declining_share": 0.67,
+      "mean_pullback_rel": 0.85,
+      "both_confirmed": true
+    },
+    "relative_strength": [
+      {
+        "role": "spy",
+        "ticker": "SPY",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "sector",
+        "ticker": "XLY",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "industry",
+        "ticker": "XRT",
+        "status": "ok",
+        "mandatory": false,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      }
+    ],
+    "corrections": {
+      "testable": true,
+      "passed": true,
+      "benchmarks": [
+        {
+          "role": "spy",
+          "ticker": "SPY",
+          "status": "tested",
+          "corrections": [
+            {
+              "peak_date": "2026-03-06",
+              "trough_date": "2026-04-10",
+              "status": "tested",
+              "benchmark_drawdown": 0.11,
+              "stock_drawdown": 0.07,
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    "provenance": {
+      "snapshot_id": "syn-2026-12-04",
+      "provider_id": "static-fixtures",
+      "rule_version": "adr-016-fixture-v1",
+      "algorithm_commit": "fixture000",
+      "as_of_date": "2026-12-04",
+      "data_through": "2026-12-04",
+      "adjustment_mode": "split_adjusted",
+      "data_kind": "synthetic",
+      "synthetic": true,
+      "pit": {
+        "labels": [
+          "SURVIVORSHIP_BIASED",
+          "GICS_HISTORICAL_UNAVAILABLE"
+        ],
+        "limitations": [
+          "Current universe only",
+          "Historical GICS mappings are unavailable"
+        ]
+      }
+    }
+  },
+  "cand_qnta": {
+    "candidate_id": "cand_qnta",
+    "instrument_id": "QNTA",
+    "ticker": "QNTA",
+    "name": "Quinta Logistics",
+    "exchange": "NYSE",
+    "sector": "Industrials",
+    "industry": "Marine Shipping",
+    "state": "not_candidate",
+    "mandatory_passed": false,
+    "failed_check_ids": [
+      "rs_line"
+    ],
+    "score_total": 52.1,
+    "close": 28.4,
+    "close_date": "2026-12-04",
+    "dollar_volume_20d": 310000000,
+    "base_weeks": 20,
+    "base_depth": 0.17,
+    "resistance": 31.1,
+    "distance_to_resistance": 0.0868,
+    "position": 0.81,
+    "checks": [
+      {
+        "id": "price_liquidity",
+        "name": "Price and liquidity",
+        "status": "passed",
+        "reason": "Close and 20-day average dollar volume pass the liquidity thresholds."
+      },
+      {
+        "id": "prior_impulse",
+        "name": "Prior impulse",
+        "status": "passed",
+        "reason": "Prior impulse gain is at least 30% before the base."
+      },
+      {
+        "id": "base_window",
+        "name": "Base window",
+        "status": "passed",
+        "reason": "Base duration and depth are within the allowed window."
+      },
+      {
+        "id": "resistance",
+        "name": "Resistance",
+        "status": "passed",
+        "reason": "At least 2 resistance touches are within 1 ATR."
+      },
+      {
+        "id": "rising_lows",
+        "name": "Rising lows",
+        "status": "passed",
+        "reason": "At least 3 swing lows, 60% rising, with a non-negative slope."
+      },
+      {
+        "id": "price_position",
+        "name": "Price position",
+        "status": "passed",
+        "reason": "Price is in the upper quarter of the base range."
+      },
+      {
+        "id": "outperformance",
+        "name": "Outperformance",
+        "status": "passed",
+        "reason": "Stock beats SPY and sector over 6M and 12M."
+      },
+      {
+        "id": "rs_line",
+        "name": "RS line",
+        "status": "unknown",
+        "reason": "Sector benchmark history is unavailable"
+      },
+      {
+        "id": "correction_resilience",
+        "name": "Correction resilience",
+        "status": "passed",
+        "reason": "Stock passed the applicable correction resilience test."
+      }
+    ],
+    "score": {
+      "total": 52.1,
+      "industry_absent": false,
+      "groups": [
+        {
+          "key": "relative_strength",
+          "label": "Relative strength",
+          "nominal_weight": 30,
+          "effective_weight": 30,
+          "points": 15.1,
+          "status": "scored"
+        },
+        {
+          "key": "base_structure",
+          "label": "Base structure",
+          "nominal_weight": 25,
+          "effective_weight": 25,
+          "points": 16.2,
+          "status": "scored"
+        },
+        {
+          "key": "price_position",
+          "label": "Price position",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 11.3,
+          "status": "scored"
+        },
+        {
+          "key": "volume_behaviour",
+          "label": "Volume behaviour",
+          "nominal_weight": 15,
+          "effective_weight": 15,
+          "points": 4.2,
+          "status": "scored"
+        },
+        {
+          "key": "volatility_pullback",
+          "label": "Volatility & pullback",
+          "nominal_weight": 10,
+          "effective_weight": 10,
+          "points": 2.3,
+          "status": "scored"
+        },
+        {
+          "key": "resilience",
+          "label": "Resilience in corrections",
+          "nominal_weight": 5,
+          "effective_weight": 5,
+          "points": 3.0,
+          "status": "scored"
+        }
+      ]
+    },
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "weeks": 20,
+      "depth": 0.17,
+      "resistance": 31.1,
+      "resistance_touches": 3,
+      "lowest_low": 23.2,
+      "frozen": false
+    },
+    "rising_lows": {
+      "n_lows": 4,
+      "positive_share": 0.75,
+      "slope_atr": 0.12
+    },
+    "price_position": {
+      "position": 0.81,
+      "distance_to_resistance": 0.0868,
+      "near_resistance": true,
+      "above_resistance": false
+    },
+    "volatility": {
+      "atr_pct_first_third": 0.061,
+      "atr_pct_last_third": 0.044,
+      "ratio": 0.72,
+      "contracted": true
+    },
+    "pullbacks": {
+      "n_pullbacks": 3,
+      "decreasing_share": 1.0,
+      "depths": [
+        0.14,
+        0.09,
+        0.05
+      ]
+    },
+    "volume": {
+      "up_down_ratio": 1.4,
+      "declining_share": 0.67,
+      "mean_pullback_rel": 0.85,
+      "both_confirmed": true
+    },
+    "relative_strength": [
+      {
+        "role": "spy",
+        "ticker": "SPY",
+        "status": "ok",
+        "mandatory": true,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      },
+      {
+        "role": "sector",
+        "ticker": "XLI",
+        "status": "insufficient",
+        "mandatory": true,
+        "return_6m": null,
+        "return_12m": null,
+        "margin_6m": null,
+        "margin_12m": null,
+        "rs_distance_from_high": null,
+        "rs_slope": null,
+        "passed": null
+      },
+      {
+        "role": "industry",
+        "ticker": "IYT",
+        "status": "ok",
+        "mandatory": false,
+        "return_6m": 0.31,
+        "return_12m": 0.55,
+        "margin_6m": 0.22,
+        "margin_12m": 0.41,
+        "rs_distance_from_high": 0.03,
+        "rs_slope": 0.004,
+        "passed": true
+      }
+    ],
+    "corrections": {
+      "testable": true,
+      "passed": true,
+      "benchmarks": [
+        {
+          "role": "spy",
+          "ticker": "SPY",
+          "status": "tested",
+          "corrections": [
+            {
+              "peak_date": "2026-03-06",
+              "trough_date": "2026-04-10",
+              "status": "tested",
+              "benchmark_drawdown": 0.11,
+              "stock_drawdown": 0.07,
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    "provenance": {
+      "snapshot_id": "syn-2026-12-04",
+      "provider_id": "static-fixtures",
+      "rule_version": "adr-016-fixture-v1",
+      "algorithm_commit": "fixture000",
+      "as_of_date": "2026-12-04",
+      "data_through": "2026-12-04",
+      "adjustment_mode": "split_adjusted",
+      "data_kind": "synthetic",
+      "synthetic": true,
+      "pit": {
+        "labels": [
+          "SURVIVORSHIP_BIASED",
+          "GICS_HISTORICAL_UNAVAILABLE"
+        ],
+        "limitations": [
+          "Current universe only",
+          "Historical GICS mappings are unavailable"
+        ]
+      }
+    }
+  }
+}

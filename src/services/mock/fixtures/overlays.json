@@ -1,0 +1,274 @@
+{
+  "cand_nvlx": {
+    "snapshot_id": "syn-2026-12-04",
+    "timeframe": "1w",
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "resistance": 158.2,
+      "lowest_low": 129.7
+    },
+    "resistance_touches": [
+      {
+        "date": "2026-08-14",
+        "price": 157.88
+      },
+      {
+        "date": "2026-10-09",
+        "price": 158.2
+      }
+    ],
+    "swing_points": [
+      {
+        "kind": "high",
+        "price": 157.88,
+        "extreme_date": "2026-08-14",
+        "confirmed_date": "2026-08-28"
+      },
+      {
+        "kind": "low",
+        "price": 140.08,
+        "extreme_date": "2026-09-11",
+        "confirmed_date": "2026-09-25"
+      }
+    ]
+  },
+  "cand_alpn": {
+    "snapshot_id": "syn-2026-12-04",
+    "timeframe": "1w",
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "resistance": 88.0,
+      "lowest_low": 72.1
+    },
+    "resistance_touches": [
+      {
+        "date": "2026-08-14",
+        "price": 87.82
+      },
+      {
+        "date": "2026-10-09",
+        "price": 88.0
+      }
+    ],
+    "swing_points": [
+      {
+        "kind": "high",
+        "price": 87.82,
+        "extreme_date": "2026-08-14",
+        "confirmed_date": "2026-08-28"
+      },
+      {
+        "kind": "low",
+        "price": 77.87,
+        "extreme_date": "2026-09-11",
+        "confirmed_date": "2026-09-25"
+      }
+    ]
+  },
+  "cand_mtrc": {
+    "snapshot_id": "syn-2026-12-04",
+    "timeframe": "1w",
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "resistance": 46.8,
+      "lowest_low": 35.4
+    },
+    "resistance_touches": [
+      {
+        "date": "2026-08-14",
+        "price": 46.71
+      },
+      {
+        "date": "2026-10-09",
+        "price": 46.8
+      }
+    ],
+    "swing_points": [
+      {
+        "kind": "high",
+        "price": 46.71,
+        "extreme_date": "2026-08-14",
+        "confirmed_date": "2026-08-28"
+      },
+      {
+        "kind": "low",
+        "price": 38.23,
+        "extreme_date": "2026-09-11",
+        "confirmed_date": "2026-09-25"
+      }
+    ]
+  },
+  "cand_brkw": {
+    "snapshot_id": "syn-2026-12-04",
+    "timeframe": "1w",
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "resistance": 102.2,
+      "lowest_low": 82.5
+    },
+    "resistance_touches": [
+      {
+        "date": "2026-08-14",
+        "price": 102.0
+      },
+      {
+        "date": "2026-10-09",
+        "price": 102.2
+      }
+    ],
+    "swing_points": [
+      {
+        "kind": "high",
+        "price": 102.0,
+        "extreme_date": "2026-08-14",
+        "confirmed_date": "2026-08-28"
+      },
+      {
+        "kind": "low",
+        "price": 89.1,
+        "extreme_date": "2026-09-11",
+        "confirmed_date": "2026-09-25"
+      }
+    ]
+  },
+  "cand_slnt": {
+    "snapshot_id": "syn-2026-12-04",
+    "timeframe": "1w",
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "resistance": 208.4,
+      "lowest_low": 166.2
+    },
+    "resistance_touches": [
+      {
+        "date": "2026-08-14",
+        "price": 207.98
+      },
+      {
+        "date": "2026-10-09",
+        "price": 208.4
+      }
+    ],
+    "swing_points": [
+      {
+        "kind": "high",
+        "price": 207.98,
+        "extreme_date": "2026-08-14",
+        "confirmed_date": "2026-08-28"
+      },
+      {
+        "kind": "low",
+        "price": 179.5,
+        "extreme_date": "2026-09-11",
+        "confirmed_date": "2026-09-25"
+      }
+    ]
+  },
+  "cand_cfmx": {
+    "snapshot_id": "syn-2026-12-04",
+    "timeframe": "1w",
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "resistance": 64.1,
+      "lowest_low": 48.7
+    },
+    "resistance_touches": [
+      {
+        "date": "2026-08-14",
+        "price": 63.97
+      },
+      {
+        "date": "2026-10-09",
+        "price": 64.1
+      }
+    ],
+    "swing_points": [
+      {
+        "kind": "high",
+        "price": 63.97,
+        "extreme_date": "2026-08-14",
+        "confirmed_date": "2026-08-28"
+      },
+      {
+        "kind": "low",
+        "price": 52.6,
+        "extreme_date": "2026-09-11",
+        "confirmed_date": "2026-09-25"
+      }
+    ]
+  },
+  "cand_flmr": {
+    "snapshot_id": "syn-2026-12-04",
+    "timeframe": "1w",
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "resistance": 14.2,
+      "lowest_low": 9.4
+    },
+    "resistance_touches": [
+      {
+        "date": "2026-08-14",
+        "price": 14.17
+      },
+      {
+        "date": "2026-10-09",
+        "price": 14.2
+      }
+    ],
+    "swing_points": [
+      {
+        "kind": "high",
+        "price": 14.17,
+        "extreme_date": "2026-08-14",
+        "confirmed_date": "2026-08-28"
+      },
+      {
+        "kind": "low",
+        "price": 10.15,
+        "extreme_date": "2026-09-11",
+        "confirmed_date": "2026-09-25"
+      }
+    ]
+  },
+  "cand_qnta": {
+    "snapshot_id": "syn-2026-12-04",
+    "timeframe": "1w",
+    "base": {
+      "start_date": "2026-07-10",
+      "end_date": "2026-12-04",
+      "resistance": 31.1,
+      "lowest_low": 23.2
+    },
+    "resistance_touches": [
+      {
+        "date": "2026-08-14",
+        "price": 31.04
+      },
+      {
+        "date": "2026-10-09",
+        "price": 31.1
+      }
+    ],
+    "swing_points": [
+      {
+        "kind": "high",
+        "price": 31.04,
+        "extreme_date": "2026-08-14",
+        "confirmed_date": "2026-08-28"
+      },
+      {
+        "kind": "low",
+        "price": 25.06,
+        "extreme_date": "2026-09-11",
+        "confirmed_date": "2026-09-25"
+      }
+    ]
+  }
+}

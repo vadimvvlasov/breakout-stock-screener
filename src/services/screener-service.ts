@@ -1,68 +1,44 @@
 import type {
+  Bar,
   CandidateDetail,
+  CandidateListItem,
+  CandidatePage,
   CandidateState,
-  CandidateSummary,
-  Provenance,
+  DataStatus,
+  Overlays,
+  RunSummary,
 } from "@/lib/screener/types";
-
-export interface DataStatus extends Provenance {
-  universeSize: number;
-  coverage: "complete" | "partial";
-  freshness: "fresh" | "stale";
-  counts: Record<CandidateState, number>;
-}
 
 export const SORT_KEYS = [
   "score",
   "ticker",
-  "price",
-  "dollarVolume",
-  "baseWeeks",
+  "distance_to_resistance",
+  "base_weeks",
+  "base_depth",
   "position",
-  "distance",
-  "depth",
-  "touches",
+  "dollar_volume_20d",
 ] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 
 export interface CandidateQuery {
-  search: string;
-  states: Array<CandidateState>;
+  state: Array<CandidateState>;
+  q: string;
   sector: string;
-  minScore: number;
-  sort: SortKey;
-  dir: "asc" | "desc";
-  page: number;
-  pageSize: number;
+  min_score: number;
+  sort_by: SortKey;
+  sort_order: "asc" | "desc";
+  limit: number;
+  cursor: string | null;
 }
 
-export interface CandidatePage {
-  items: Array<CandidateSummary>;
-  total: number;
-  page: number;
-  pageCount: number;
-  sectors: Array<string>;
-}
-
-export interface HealthCheck {
-  label: string;
-  status: "ok" | "warning" | "error";
-  detail: string;
-}
-
-export interface DataHealthReport {
-  status: DataStatus;
-  checks: Array<HealthCheck>;
-  benchmarks: Array<{ ticker: string; weeks: number; available: boolean }>;
-  limitations: Array<string>;
-}
-
-// The only boundary between the UI and any backend. Every data call the app
-// makes goes through an implementation of this interface; the UI never
-// recomputes screening logic.
+// The sole UI/backend boundary. Payloads remain in the ADR-016 snake_case shape.
 export interface ScreenerService {
+  getLatestRun(): Promise<RunSummary>;
+  listCandidates(runId: string, query: CandidateQuery): Promise<CandidatePage>;
+  getCandidate(runId: string, candidateId: string): Promise<CandidateDetail | null>;
+  getOverlays(runId: string, candidateId: string): Promise<Overlays | null>;
+  getBars(runId: string, instrumentId: string, timeframe: "1d" | "1w"): Promise<Array<Bar>>;
   getDataStatus(): Promise<DataStatus>;
-  listCandidates(query: CandidateQuery): Promise<CandidatePage>;
-  getCandidate(ticker: string): Promise<CandidateDetail | null>;
-  getDataHealth(): Promise<DataHealthReport>;
 }
+
+export type { CandidateListItem };

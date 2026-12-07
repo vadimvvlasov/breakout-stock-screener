@@ -1,37 +1,22 @@
-import type { CandidateState, EvidenceGroup, EvidenceStatus } from "@/lib/screener/types";
+import type { CandidateState, CheckStatus } from "@/lib/screener/types";
 
 export const STATE_LABELS: Record<CandidateState, string> = {
-  "pre-breakout": "Pre-breakout",
-  "breakout-watch": "Breakout watch",
-  "confirmed-breakout": "Confirmed breakout",
-  rejected: "Rejected",
+  pre_breakout: "Pre-breakout",
+  breakout_watch: "Breakout watch",
+  confirmed_breakout: "Confirmed breakout",
+  not_candidate: "Not a candidate",
 };
 
 export const STATE_HINTS: Record<CandidateState, string> = {
-  "pre-breakout": "Passed mandatory filters; price is still below resistance.",
-  "breakout-watch": "Last daily close is above resistance; weekly confirmation pending.",
-  "confirmed-breakout":
-    "Weekly close ≥ resistance + 0.5 ATR on ≥ 1.5× average volume. Not a trade instruction.",
-  rejected: "Did not pass one or more mandatory filters.",
+  pre_breakout: "Mandatory checks passed; price remains below resistance.",
+  breakout_watch: "Price is above resistance; breakout confirmation remains pending.",
+  confirmed_breakout: "The backend confirmed its breakout criteria. Not a trade instruction.",
+  not_candidate: "One or more mandatory checks did not pass.",
 };
 
-export const EVIDENCE_LABELS: Record<EvidenceStatus, { label: string; icon: string; cls: string }> =
-  {
-    pass: { label: "Pass", icon: "✓", cls: "text-success" },
-    fail: { label: "Fail", icon: "✕", cls: "text-destructive" },
-    bonus: { label: "Bonus", icon: "+", cls: "text-primary" },
-    unknown: { label: "Unknown", icon: "?", cls: "text-warning" },
-    not_applicable: { label: "N/A", icon: "–", cls: "text-muted-foreground" },
-  };
-
-export const GROUP_LABELS: Record<EvidenceGroup, string> = {
-  universe: "Universe & liquidity",
-  data: "Data quality",
-  trend: "Trend before base",
-  base: "Base structure",
-  rs: "Relative Strength",
-  position: "Price position",
-  volume: "Volume",
-  volatility: "Volatility",
-  corrections: "Market corrections",
+export const CHECK_LABELS: Record<CheckStatus, { label: string; icon: string; cls: string }> = {
+  passed: { label: "Passed", icon: "✓", cls: "text-success" },
+  failed: { label: "Failed", icon: "✕", cls: "text-destructive" },
+  unknown: { label: "Not evaluated", icon: "?", cls: "text-warning" },
+  not_applicable: { label: "Not applicable", icon: "–", cls: "text-muted-foreground" },
 };

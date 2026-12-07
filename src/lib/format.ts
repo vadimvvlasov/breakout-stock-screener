@@ -5,8 +5,9 @@ export function formatPrice(v: number | null): string {
   return v === null ? UNKNOWN : `$${v.toFixed(2)}`;
 }
 
+// API ratios are decimal fractions: 0.25 is rendered as 25%.
 export function formatPct(v: number | null, digits = 1): string {
-  return v === null ? UNKNOWN : `${v.toFixed(digits)}%`;
+  return v === null ? UNKNOWN : `${(v * 100).toFixed(digits)}%`;
 }
 
 export function formatNumber(v: number | null, digits = 1): string {

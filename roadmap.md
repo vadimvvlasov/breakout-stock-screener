@@ -1,1 +1,7 @@
 - [x] Apply uploaded design-system.md to the screener
+- [ ] Replace computed mock and legacy states with static ADR-016 JSON fixtures
+- [ ] Align service methods, snake_case models and cursor pagination with ADR-016
+- [ ] Update screener, candidate details, charts, provenance and Data Health
+- [ ] Add skeletons, refreshing/stale/partial states and mobile candidate cards
+- [ ] Replace legacy rule tests with ADR-016 service and component tests
+- [ ] Run lint, tests and browser verification; record any open items
